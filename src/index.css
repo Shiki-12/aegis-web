@@ -1,0 +1,351 @@
+@import "tailwindcss";
+
+/*
+ * Exact reverse-engineered design tokens from https://second-unit.webflow.io/
+ * Mapped to semantic CSS variables for AegisPC.
+ */
+:root {
+  /* Core Palette */
+  --bg: #0b0b0a;
+  --surface: #151513;
+  --paper: #edeae3;
+  --paper-2: #e2ded5;
+
+  /* Ink & Contrast */
+  --ink: #edeae3;
+  --ink-on-paper: #0b0b0a;
+  --ink-muted: #8c897f;
+  --ink-muted-light: #5e5b53;
+
+  /* 1px Hairline Borders */
+  --border: rgba(237, 234, 227, 0.14);
+  --border-light: rgba(11, 11, 10, 0.14);
+
+  /* Technical Status Accent (exact reference tally-red) */
+  --accent: #ff3b1f;
+  --status-ok: #10b981;
+  --status-warn: #f59e0b;
+
+  /* Typography */
+  --font-display: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+
+  /* Type Scale (exact fluid clamps from reference) */
+  --size-label: 11px;
+  --size-small: 14px;
+  --size-body: 16px;
+  --size-lead: clamp(18px, 1.45vw, 24px);
+  --size-h3: clamp(24px, 2.2vw, 36px);
+  --size-statement: clamp(28px, 3.9vw, 64px);
+  --size-h2: clamp(36px, 4.6vw, 84px);
+  --size-h1: clamp(38px, 4.8vw, 84px);
+  --size-wordmark: 16.4vw;
+
+  /* Spacing & Grid */
+  --container-max: 1680px;
+  --gutter: clamp(16px, 2.5vw, 40px);
+  --grid-gap: clamp(16px, 1.4vw, 24px);
+  --nav-height: 72px;
+  --section-pad: clamp(88px, 9.5vw, 152px);
+  --radius-pill: 999px;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #0b0b0a;
+  }
+}
+
+/* Editorial Layout Container */
+.editorial-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Typography Utilities */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.font-editorial-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.editorial-serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.heading-h2 {
+  font-size: var(--size-h2);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+
+.wordmark-monumental {
+  font-family: var(--font-display);
+  font-size: clamp(58px, 20.4vw, 344px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  text-align: center;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reference Underline Sweep Links */
+.editorial-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.editorial-link:hover {
+  background-size: 100% 1px;
+}
+
+.editorial-link-active {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.editorial-link-active:hover {
+  background-size: 0% 2px;
+  color: var(--accent);
+}
+
+/* Primary Pill Button (exact reference hover swap to tally-red) */
+.btn-editorial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink);
+  background-color: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-editorial:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #0b0b0a;
+}
+
+.btn-editorial-sm {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.btn-editorial-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-editorial-ghost:hover {
+  border-color: var(--ink);
+}
+
+/* Status Tally Dot Blink */
+@keyframes tallyPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.18;
+  }
+}
+
+.tally-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+  animation: tallyPulse 1.6s ease-in-out infinite;
+}
+
+/* Dark Smoked Glass UI Mockup Surface (strictly inside interactive product frames) */
+.smoked-glass {
+  background: linear-gradient(145deg, rgba(26, 26, 24, 0.92), rgba(13, 13, 12, 0.96));
+  border: 1px solid rgba(237, 234, 227, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.smoked-glass-subtle {
+  background: rgba(237, 234, 227, 0.035);
+  border: 1px solid rgba(237, 234, 227, 0.09);
+}
+
+/* Dual-Row Infinite Marquee */
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 44s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track-left,
+.marquee-wrapper:hover .marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Viewfinder Corner Brackets (Hero Showcase Frame) */
+.vf-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 10;
+  border-color: rgba(237, 234, 227, 0.45);
+}
+
+/* Masked Line Reveal Wrapper */
+.line-mask {
+  overflow: hidden;
+  display: block;
+  padding-top: 0.16em;
+  margin-top: -0.16em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line-mask-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Subtle Film Grain Texture Overlay on Hero Dark Surface */
+.hero-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(237, 234, 227, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 234, 227, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Lenis Recommended Styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track-left,
+  .marquee-track-right,
+  .tally-dot {
+    animation: none !important;
+  }
+}
