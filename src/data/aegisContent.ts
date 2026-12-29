@@ -51,11 +51,11 @@ export const GITHUB_REPO_URL = 'https://github.com/shiki-12/aegis-pc'
 export const GITHUB_RELEASES_URL = 'https://github.com/shiki-12/aegis-pc/releases/latest'
 
 export const NAV_LINKS = [
-  { label: 'Architecture', index: '01', href: '#architecture' },
-  { label: 'Modules', index: '02', href: '#modules' },
-  { label: 'Scenarios', index: '03', href: '#scenarios' },
-  { label: 'Safety', index: '04', href: '#safety' },
-  { label: 'Devlog', index: '05', href: '#devlog' },
+  { label: 'Overview', index: '01', href: '/' },
+  { label: 'Download', index: '02', href: '/download' },
+  { label: 'Security', index: '03', href: '/security' },
+  { label: 'Changelog', index: '04', href: '/changelog' },
+  { label: 'Support', index: '05', href: '/support' },
 ]
 
 export const CORE_MODULES: CoreModuleItem[] = [

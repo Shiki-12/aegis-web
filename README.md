@@ -21,7 +21,9 @@ Designed with Swiss editorial grid discipline, live technical metadata slate, sm
 ## Features
 
 - **Editorial Technical Design System** — Alternating ink (`#0b0b0a`), elevated dark (`#151513`), and paper (`#edeae3`) sections with `1px` hairline dividers and fluid typography (`Inter`, `JetBrains Mono`, `Instrument Serif`).
-- **Live GitHub Releases Integration** — Fetches the latest release from `api.github.com/repos/shiki-12/aegis-pc/releases/latest` (cached in `sessionStorage` with graceful fallback to `v0.3.0`) to keep version badges and `.exe` download CTAs automatically up to date.
+- **Live GitHub Releases Integration** — Fetches the latest release from `api.github.com/repos/shiki-12/aegis-pc/releases/latest` (cached in `sessionStorage` with graceful fallback to `v0.7.0`) to keep version badges, `/download`, `/changelog`, and `.exe` CTAs automatically up to date.
+- **Production Legal, Trust & Docs Pages** — Dedicated editorial routes for `/privacy` (Google OAuth Limited Use), `/terms` (HITL & Admin responsibility), `/security` (Trust Center), `/download` (SmartScreen guide & specs), `/changelog` (live GitHub Releases timeline), and `/support` (searchable FAQ + contact channels).
+- **Static SSR Prerendering & SEO** — Build-time prerender via `scripts/prerender.mjs` outputs full semantic HTML, canonical URLs, OpenGraph, Twitter Cards, and JSON-LD (`Organization`, `SoftwareApplication`, `FAQPage`) for every route, paired with `robots.txt`, `sitemap.xml`, `/.well-known/security.txt`, and `vercel.json`.
 - **Interactive Dark Smoked Glass Mockups** — Zero-broken-image product previews built in React + SVG + CSS:
   - Hero showcase switcher (`Dashboard` / `Action Plan` / `Floating Pill`) with interactive tour mode and live timecode
   - Simulate safe RAM trim & HITL approval/rollback states directly in the browser
@@ -33,11 +35,12 @@ Designed with Swiss editorial grid discipline, live technical metadata slate, sm
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript + Vite 6
+- **Framework:** React 19 + React Router 7 + TypeScript + Vite 6
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
 - **Smooth Scroll:** Lenis
 - **Motion:** GSAP 3 + ScrollTrigger
 - **Icons:** Lucide React
+- **Hosting & SEO:** Vercel (`cleanUrls`), build-time SSR prerendering (`scripts/prerender.mjs`)
 
 ---
 
@@ -72,30 +75,44 @@ Interactive UI mockups are used out of the box. To swap in real screenshots or r
 
 ---
 
+## Routes
+
+| Path | Description |
+| --- | --- |
+| `/` | Official landing page & interactive Dark Smoked Glass showcase |
+| `/download` | Latest Windows installer, requirements, SmartScreen guide, mode comparison |
+| `/security` | Trust Center: 10-state HITL, 2-layer PowerShell AST guard, DPAPI, `minisign` |
+| `/changelog` | Release notes feed synced with GitHub Releases |
+| `/support` | Searchable FAQ & direct support/security contact channels |
+| `/privacy` | Local-first Privacy Policy & Google API Limited Use disclosure |
+| `/terms` | Terms of Service (HITL responsibility, AI advisory disclaimer, Fleet Hub) |
+
+Update contact email, domain, and repository URLs in one place: [`src/config/site.ts`](src/config/site.ts).
+
+---
+
 ## Project Structure
 
 ```text
 ├── public/
-│   └── media/              # Drop-in folder for real screenshots / .mp4 reels
+│   ├── .well-known/security.txt  # RFC 9116 vulnerability disclosure file
+│   ├── media/                    # Drop-in folder for real screenshots / .mp4 reels
+│   ├── robots.txt
+│   └── sitemap.xml
+├── scripts/
+│   └── prerender.mjs             # Build-time SSR prerender for all routes
 ├── src/
-│   ├── components/
-│   │   ├── AegisMockups.tsx            # Interactive Smoked Glass SVG/HTML mockups
-│   │   ├── Header.tsx                  # Fixed header + fullscreen menu overlay
-│   │   ├── HeroSection.tsx             # Slate telemetry bar, headline, wordmark
-│   │   ├── ShowcaseReel.tsx            # Scroll-scaled interactive switcher & tour
-│   │   ├── OverviewSection.tsx         # (01) Architecture + scroll-scrub manifesto
-│   │   ├── ModulesIndexSection.tsx     # (02) Index (07) with cursor hover preview
-│   │   ├── FeaturedScenariosSection.tsx# (03) Featured sticky stacking cards
-│   │   ├── CapabilitiesSection.tsx     # (04) Capabilities 4-layer grid
-│   │   ├── MarqueeSection.tsx          # (05) Dual-row opposite infinite marquee
-│   │   ├── DevlogSection.tsx           # (06) Devlog cards
-│   │   └── FooterSection.tsx           # (Fin) Closing CTA & footer
-│   ├── data/aegisContent.ts            # Structured copy, modules, scenarios, devlog
-│   ├── hooks/useLatestRelease.ts       # Live GitHub Releases hook w/ session cache
-│   ├── App.tsx                         # Lenis + GSAP ScrollTrigger orchestration
-│   ├── index.css                       # Semantic design tokens & utilities
-│   └── main.tsx
+│   ├── components/               # Header, Footer, DocLayout, SeoHead, Home sections
+│   ├── config/site.ts            # Central site & contact email configuration
+│   ├── data/                     # Content, SEO schemas, FAQ, fallback changelog
+│   ├── hooks/useLatestRelease.ts # SSR-safe live GitHub Releases hook
+│   ├── pages/                    # Home, Privacy, Terms, Security, Download, Changelog, Support, 404
+│   ├── App.tsx                   # Routes, Lenis scroll reset, global layout
+│   ├── entry-server.tsx          # StaticRouter SSR entry
+│   ├── index.css                 # Semantic design tokens & print styles
+│   └── main.tsx                  # hydrateRoot / createRoot client entry
 ├── index.html
+├── vercel.json
 └── vite.config.ts
 ```
 

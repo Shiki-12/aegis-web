@@ -1,29 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { Header } from './components/Header'
-import { HeroSection } from './components/HeroSection'
-import { ShowcaseReel } from './components/ShowcaseReel'
-import { OverviewSection } from './components/OverviewSection'
-import { ModulesIndexSection } from './components/ModulesIndexSection'
-import { FeaturedScenariosSection } from './components/FeaturedScenariosSection'
-import { CapabilitiesSection } from './components/CapabilitiesSection'
-import { MarqueeSection } from './components/MarqueeSection'
-import { DevlogSection } from './components/DevlogSection'
 import { FooterSection } from './components/FooterSection'
+import { SeoHead } from './components/SeoHead'
 import { useLatestRelease } from './hooks/useLatestRelease'
+import { HomePage } from './pages/HomePage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
+import { SecurityPage } from './pages/SecurityPage'
+import { DownloadPage } from './pages/DownloadPage'
+import { ChangelogPage } from './pages/ChangelogPage'
+import { SupportPage } from './pages/SupportPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 export function App() {
   const release = useLatestRelease()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
+  const isHome = location.pathname === '/'
 
-  /* Lenis Smooth Scroll synced with GSAP ticker + ScrollTrigger */
+  /* Lenis Smooth Scroll synced with GSAP ticker + ScrollTrigger (client only) */
   useEffect(() => {
+    if (typeof window === 'undefined') return
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
@@ -52,6 +58,7 @@ export function App() {
 
   /* Lock scroll while fullscreen editorial menu is open */
   useEffect(() => {
+    if (typeof document === 'undefined') return
     if (menuOpen) {
       lenisRef.current?.stop()
       document.body.style.overflow = 'hidden'
@@ -61,198 +68,82 @@ export function App() {
     }
   }, [menuOpen])
 
-  /* Master GSAP Motion Choreography (scoped in gsap.context) */
+  /* Reset scroll cleanly on route changes (supports Lenis & native hash links) */
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced || !rootRef.current) return
+    if (typeof window === 'undefined') return
+    setMenuOpen(false)
 
-    const ctx = gsap.context(() => {
-      /* 1. Hero Entrance (Slate hairline + masked headline + wordmark) */
-      gsap.from('.slate-item', {
-        y: -12,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.05,
-        ease: 'power3.out',
-      })
-      gsap.from('.hero-line', {
-        yPercent: 108,
-        duration: 1.05,
-        stagger: 0.08,
-        ease: 'power4.out',
-        delay: 0.1,
-      })
-      gsap.from('.hero-aside', {
-        y: 22,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'power3.out',
-        delay: 0.35,
-      })
-      gsap.from('.hero-wordmark-inner', {
-        yPercent: 105,
-        duration: 1.1,
-        ease: 'power4.out',
-        delay: 0.25,
-      })
-
-      /* 2. Showcase Reel Scale (0.94 -> 1.0 on scroll) */
-      gsap.fromTo(
-        '.reel-scale-frame',
-        { scale: 0.94 },
-        {
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#showcase',
-            start: 'top 92%',
-            end: 'center center',
-            scrub: true,
-          },
-        }
-      )
-
-      /* 3. Overview Word-by-Word Scroll Scrub Opacity */
-      gsap.fromTo(
-        '.scrub-word',
-        { opacity: 0.2 },
-        {
-          opacity: 1,
-          stagger: 0.04,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.manifesto-scrub',
-            start: 'top 82%',
-            end: 'bottom 52%',
-            scrub: true,
-          },
-        }
-      )
-
-      /* 4. Stats & Capability Rows Reveal */
-      gsap.from('.stat-item', {
-        y: 28,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.stat-item',
-          start: 'top 88%',
-          once: true,
-        },
-      })
-
-      gsap.utils.toArray<HTMLElement>('.reveal-heading').forEach((heading) => {
-        const lines = heading.querySelectorAll('.reveal-line')
-        if (!lines.length) return
-        gsap.from(lines, {
-          yPercent: 105,
-          duration: 1.0,
-          stagger: 0.08,
-          ease: 'power4.out',
-          scrollTrigger: {
-            trigger: heading,
-            start: 'top 86%',
-            once: true,
-          },
-        })
-      })
-
-      /* 5. Featured Cards Inner Parallax */
-      gsap.utils.toArray<HTMLElement>('.featured-card').forEach((card) => {
-        const inner = card.querySelector('.featured-parallax')
-        if (!inner) return
-        gsap.fromTo(
-          inner,
-          { yPercent: -3 },
-          {
-            yPercent: 3,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1))
+      if (target) {
+        window.setTimeout(() => {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(target, { offset: -88, duration: 0.8 })
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' })
           }
-        )
-      })
-
-      /* 6. Capabilities Rows */
-      gsap.utils.toArray<HTMLElement>('.cap-row').forEach((row) => {
-        gsap.from(row, {
-          y: 26,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: row,
-            start: 'top 88%',
-            once: true,
-          },
-        })
-      })
-
-      /* 7. Devlog Cards */
-      gsap.from('.devlog-item', {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '#devlog .devlog-item',
-          start: 'top 88%',
-          once: true,
-        },
-      })
-    }, rootRef)
-
-    return () => ctx.revert()
-  }, [])
-
-  const handleNavigate = (href: string) => {
-    if (href === '#top') {
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { duration: 1.1 })
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        }, 60)
+        return
       }
-      return
     }
 
-    const target = document.querySelector(href)
-    if (!target) return
-
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target as HTMLElement, { offset: -64, duration: 1.1 })
+      lenisRef.current.scrollTo(0, { immediate: true })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+
+    // Recalculate ScrollTrigger positions after route DOM mounts
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname, location.hash])
+
+  const handleScrollTop = () => {
+    if (typeof window === 'undefined') return
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.0 })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const handleScrollToId = (selector: string) => {
+    if (typeof window === 'undefined') return
+    const target = document.querySelector(selector)
+    if (!target) return
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target as HTMLElement, { offset: -64, duration: 1.0 })
     } else {
       target.scrollIntoView({ behavior: 'smooth' })
     }
   }
 
   return (
-    <div ref={rootRef} className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <SeoHead pathname={location.pathname} />
       <Header
         release={release}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
-        onNavigate={handleNavigate}
+        onScrollTop={handleScrollTop}
       />
 
       <main>
-        <HeroSection release={release} onPreviewClick={() => handleNavigate('#showcase')} />
-        <ShowcaseReel />
-        <OverviewSection />
-        <ModulesIndexSection />
-        <FeaturedScenariosSection />
-        <CapabilitiesSection />
-        <MarqueeSection />
-        <DevlogSection />
+        <Routes>
+          <Route path="/" element={<HomePage release={release} onScrollToId={handleScrollToId} />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/security" element={<SecurityPage />} />
+          <Route path="/download" element={<DownloadPage release={release} />} />
+          <Route path="/changelog" element={<ChangelogPage />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
 
-      <FooterSection release={release} onNavigate={handleNavigate} />
+      <FooterSection release={release} onScrollTop={handleScrollTop} compact={!isHome} />
     </div>
   )
 }

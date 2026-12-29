@@ -349,3 +349,21 @@ html.lenis body {
     animation: none !important;
   }
 }
+
+/* Clean Print / PDF Output for Legal & Security Documents */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .doc-prose,
+  .doc-prose h2,
+  .doc-prose p,
+  .doc-prose li,
+  .doc-prose td,
+  .doc-prose th {
+    color: #111111 !important;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SITE_CONFIG } from '../config/site'
 
 export interface ReleaseInfo {
   version: string
@@ -10,16 +11,15 @@ export interface ReleaseInfo {
   source: 'live' | 'cache' | 'fallback'
 }
 
-const REPO_URL = 'https://github.com/shiki-12/aegis-pc'
 const API_URL = 'https://api.github.com/repos/shiki-12/aegis-pc/releases/latest'
 const CACHE_KEY = 'aegispc_latest_release_v1'
 const CACHE_TTL_MS = 1000 * 60 * 30 // 30 minutes
 
 const FALLBACK_RELEASE: ReleaseInfo = {
-  version: 'v0.3.0',
-  downloadUrl: `${REPO_URL}/releases/latest`,
-  releasePageUrl: `${REPO_URL}/releases/latest`,
-  publishedAt: null,
+  version: 'v0.7.0',
+  downloadUrl: SITE_CONFIG.releasesUrl,
+  releasePageUrl: SITE_CONFIG.releasesUrl,
+  publishedAt: '2026-12-28T00:00:00Z',
   assetName: 'AegisPC-Setup-x64.exe',
   assetSizeMb: null,
   source: 'fallback',
@@ -40,8 +40,9 @@ interface GitHubReleaseResponse {
 
 export function useLatestRelease(): ReleaseInfo {
   const [release, setRelease] = useState<ReleaseInfo>(() => {
+    if (typeof window === 'undefined') return FALLBACK_RELEASE
     try {
-      const raw = sessionStorage.getItem(CACHE_KEY)
+      const raw = window.sessionStorage.getItem(CACHE_KEY)
       if (!raw) return FALLBACK_RELEASE
       const parsed = JSON.parse(raw) as { timestamp: number; data: ReleaseInfo }
       if (Date.now() - parsed.timestamp < CACHE_TTL_MS && parsed.data?.version) {
@@ -87,7 +88,7 @@ export function useLatestRelease(): ReleaseInfo {
 
         setRelease(next)
         try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: next }))
+          window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: next }))
         } catch {
           // Ignore storage quota errors
         }
