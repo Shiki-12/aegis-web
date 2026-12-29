@@ -39,24 +39,21 @@ interface GitHubReleaseResponse {
 }
 
 export function useLatestRelease(): ReleaseInfo {
-  const [release, setRelease] = useState<ReleaseInfo>(() => {
-    if (typeof window === 'undefined') return FALLBACK_RELEASE
+  // Always initialize identically on SSR and first client hydration to avoid React error #418
+  const [release, setRelease] = useState<ReleaseInfo>(FALLBACK_RELEASE)
+
+  useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(CACHE_KEY)
-      if (!raw) return FALLBACK_RELEASE
-      const parsed = JSON.parse(raw) as { timestamp: number; data: ReleaseInfo }
-      if (Date.now() - parsed.timestamp < CACHE_TTL_MS && parsed.data?.version) {
-        return { ...parsed.data, source: 'cache' }
+      if (raw) {
+        const parsed = JSON.parse(raw) as { timestamp: number; data: ReleaseInfo }
+        if (Date.now() - parsed.timestamp < CACHE_TTL_MS && parsed.data?.version) {
+          setRelease({ ...parsed.data, source: 'cache' })
+          return
+        }
       }
     } catch {
       // Ignore storage failures
-    }
-    return FALLBACK_RELEASE
-  })
-
-  useEffect(() => {
-    if (release.source === 'cache' || release.source === 'live') {
-      return
     }
 
     const controller = new AbortController()
@@ -98,7 +95,7 @@ export function useLatestRelease(): ReleaseInfo {
       })
 
     return () => controller.abort()
-  }, [release.source])
+  }, [])
 
   return release
 }

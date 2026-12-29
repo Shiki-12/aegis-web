@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+
 const MANIFESTO_WORDS = [
   'AegisPC',
   'runs',
@@ -62,6 +65,25 @@ export function OverviewSection() {
                 </span>
               ))}
             </p>
+            <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-[var(--ink-muted-light)]">
+              Built as a lightweight Windows Task Manager alternative, crash log analyzer, and AI PC support agent
+              for Windows 10/11 — combining Human-in-the-Loop system repair with zero-config LAN multi-PC fleet
+              monitoring.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 font-mono-tech text-[11px] text-[var(--ink-on-paper)]">
+              <Link to="/download" className="editorial-link inline-flex items-center gap-1.5">
+                <span>Download for Windows</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+              </Link>
+              <Link to="/security" className="editorial-link inline-flex items-center gap-1.5">
+                <span>Security architecture</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+              </Link>
+              <Link to="/support" className="editorial-link inline-flex items-center gap-1.5">
+                <span>Support &amp; FAQ</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+              </Link>
+            </div>
           </div>
 
           {/* 3 Oversized Tabular-Nums Metrics */}

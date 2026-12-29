@@ -76,6 +76,7 @@
   }
 }
 
+@layer components {
 /* Editorial Layout Container */
 .editorial-container {
   width: 100%;
@@ -342,6 +343,8 @@ html.lenis body {
 }
 
 /* Respect Reduced Motion */
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track-left,
   .marquee-track-right,
