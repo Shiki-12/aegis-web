@@ -6,6 +6,7 @@ import Lenis from 'lenis'
 import { Header } from './components/Header'
 import { FooterSection } from './components/FooterSection'
 import { SeoHead } from './components/SeoHead'
+import { AccountProvider } from './contexts/AccountContext'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { HomePage } from './pages/HomePage'
 import { PrivacyPage } from './pages/PrivacyPage'
@@ -14,6 +15,7 @@ import { SecurityPage } from './pages/SecurityPage'
 import { DownloadPage } from './pages/DownloadPage'
 import { ChangelogPage } from './pages/ChangelogPage'
 import { SupportPage } from './pages/SupportPage'
+import { AccountPage } from './pages/AccountPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 if (typeof window !== 'undefined') {
@@ -121,30 +123,33 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <SeoHead pathname={location.pathname} />
-      <Header
-        release={release}
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
-        onScrollTop={handleScrollTop}
-      />
+    <AccountProvider>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        <SeoHead pathname={location.pathname} />
+        <Header
+          release={release}
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+          onScrollTop={handleScrollTop}
+        />
 
-      <main>
-        <Routes>
-          <Route path="/" element={<HomePage release={release} onScrollToId={handleScrollToId} />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/security" element={<SecurityPage />} />
-          <Route path="/download" element={<DownloadPage release={release} />} />
-          <Route path="/changelog" element={<ChangelogPage />} />
-          <Route path="/support" element={<SupportPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
+        <main>
+          <Routes>
+            <Route path="/" element={<HomePage release={release} onScrollToId={handleScrollToId} />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/security" element={<SecurityPage />} />
+            <Route path="/download" element={<DownloadPage release={release} />} />
+            <Route path="/changelog" element={<ChangelogPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
 
-      <FooterSection release={release} onScrollTop={handleScrollTop} compact={!isHome} />
-    </div>
+        <FooterSection release={release} onScrollTop={handleScrollTop} compact={!isHome} />
+      </div>
+    </AccountProvider>
   )
 }
 

@@ -36,7 +36,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Privacy & Account',
     question: 'Do I have to sign in with Google to use AegisPC?',
     answer:
-      'No. AegisPC is 100% local-first with a Zero Login Wall. System telemetry, Task Manager replacement, Floating Pill HUD, crash diagnostics, rollback history, and local LAN Fleet Hub work without creating an account. Optional Google Sign-In only unlocks cloud preference sync, connected device management, and higher Managed AI Gateway daily quotas.',
+      'No. AegisPC v1.0.0 is 100% local-first with a Zero Login Wall. System telemetry, grouped Task Manager, Floating Pill HUD, crash diagnostics, rollback history, and local LAN Fleet Hub work without an account. Optional sign-in (via Google or Email + 6-digit OTP) is managed at aegispc.web.id/account and unlocks 45 req/day, preference sync, and connected device management.',
   },
   {
     id: 'google-scopes',
@@ -50,7 +50,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'AI & Quotas',
     question: 'What is the difference between Guest, Verified Account, and Custom API (BYOK)?',
     answer:
-      'Guest mode works immediately with a lightweight daily quota on the Aegis Managed AI Gateway. Signing in with a verified Google account raises your daily quota and enables optional preference sync. Custom AI Provider (BYOK) lets you connect your own OpenAI-compatible or provider API key directly — your key stays encrypted locally via Win32 DPAPI and is never uploaded to AegisPC servers.',
+      'Guest mode works immediately with 5 requests/day on the Aegis Managed AI Gateway (no login required). A Verified Account (signed in via Google or Email + 6-digit OTP) gives you 45 requests/day plus cloud preference sync and connected device controls at /account. Custom AI Provider (BYOK) offers Unlimited usage with your own API key — encrypted locally via Win32 DPAPI and never uploaded to AegisPC servers.',
   },
   {
     id: 'hitl-safety',

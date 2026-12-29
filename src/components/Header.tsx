@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Download } from 'lucide-react'
+import { Download, User } from 'lucide-react'
 import gsap from 'gsap'
 import { SITE_CONFIG } from '../config/site'
+import { useAccount } from '../contexts/AccountContext'
 import type { ReleaseInfo } from '../hooks/useLatestRelease'
 
 interface HeaderProps {
@@ -27,13 +28,24 @@ const MOBILE_NAV_LINKS = [
   { label: 'Security', index: '03', href: '/security' },
   { label: 'Changelog', index: '04', href: '/changelog' },
   { label: 'Support', index: '05', href: '/support' },
-  { label: 'Privacy Policy', index: '06', href: '/privacy' },
-  { label: 'Terms of Service', index: '07', href: '/terms' },
+  { label: 'Account', index: '06', href: '/account' },
+  { label: 'Privacy Policy', index: '07', href: '/privacy' },
+  { label: 'Terms of Service', index: '08', href: '/terms' },
 ]
 
 export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
+  const { user, isAuthenticated } = useAccount()
+
+  const userInitial = user?.name
+    ? user.name
+        .split(/\s+/)
+        .map((s) => s[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : null
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -68,8 +80,8 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
         className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md print:hidden"
       >
         <div className="editorial-container flex h-full items-center justify-between gap-4">
-          {/* Left: Brand Wordmark + Inline Desktop Nav (all key pages visible upfront) */}
-          <div className="flex min-w-0 items-center gap-7 xl:gap-10">
+          {/* Left: Brand Wordmark + Inline Desktop Nav */}
+          <div className="flex min-w-0 items-center gap-6 xl:gap-9">
             <Link
               to="/"
               onClick={() => {
@@ -89,7 +101,7 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
               <span>AegisPC</span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-4 lg:flex xl:gap-6">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-4 lg:flex xl:gap-5">
               {DESKTOP_NAV_LINKS.map((item) => {
                 const isActive = location.pathname === item.href
                 return (
@@ -114,14 +126,38 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
             </nav>
           </div>
 
-          {/* Right: Live Status Pill + Download CTA (desktop) / Menu Trigger (mobile & tablet) */}
-          <div className="flex shrink-0 items-center gap-3 xl:gap-5">
+          {/* Right: Live Badge (2xl) + Account + Download CTA (desktop) / Menu Trigger (mobile) */}
+          <div className="flex shrink-0 items-center gap-2.5 xl:gap-3.5">
             <Link
               to="/changelog"
-              className="hidden items-center gap-2 whitespace-nowrap font-mono-tech text-[11px] text-[var(--ink)] transition hover:text-[var(--accent)] xl:inline-flex"
+              className="hidden items-center gap-2 whitespace-nowrap font-mono-tech text-[11px] text-[var(--ink)] transition hover:text-[var(--accent)] 2xl:inline-flex"
             >
               <span className="tally-dot" aria-hidden="true" />
               <span>LIVE — {release.version}</span>
+            </Link>
+
+            <Link
+              to="/account"
+              className={`btn-editorial-ghost hidden min-h-[38px] px-3.5 sm:inline-flex ${
+                location.pathname === '/account' ? 'border-[var(--ink)] text-[var(--ink)]' : ''
+              }`}
+              aria-label="Account portal"
+            >
+              {isAuthenticated && userInitial ? (
+                <>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#10b981]/20 font-mono text-[9px] font-bold text-[#10b981]">
+                    {userInitial}
+                  </span>
+                  <span className="max-w-[96px] truncate normal-case tracking-normal font-display text-[12px] font-medium">
+                    {user?.name.split(' ')[0]}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <User className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Account</span>
+                </>
+              )}
             </Link>
 
             <Link to="/download" className="btn-editorial btn-editorial-sm hidden sm:inline-flex">
@@ -142,14 +178,14 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
         </div>
       </header>
 
-      {/* Fullscreen Editorial Menu Overlay (mobile & tablet only — desktop uses inline header nav) */}
+      {/* Fullscreen Editorial Menu Overlay (mobile & tablet only) */}
       {menuOpen && (
         <div
           id="fullscreen-menu"
           ref={overlayRef}
           className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[var(--bg)] pt-[72px] lg:hidden print:hidden"
         >
-          <div className="editorial-container flex flex-1 flex-col justify-center py-6">
+          <div className="editorial-container flex flex-1 flex-col justify-center py-4">
             <nav aria-label="Mobile navigation" className="border-t border-[var(--border)]">
               {MOBILE_NAV_LINKS.map((item) => {
                 const isActive = location.pathname === item.href
@@ -158,11 +194,11 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
                     key={item.href}
                     to={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className="group flex items-center justify-between border-b border-[var(--border)] py-3 transition-colors hover:bg-[#edeae3]/[0.03] sm:py-3.5"
+                    className="group flex items-center justify-between border-b border-[var(--border)] py-2.5 transition-colors hover:bg-[#edeae3]/[0.03] sm:py-3"
                   >
                     <span className="line-mask">
                       <span
-                        className={`menu-link-inner inline-block text-[clamp(24px,5.2vw,42px)] font-bold leading-[1.02] tracking-[-0.04em] transition-transform duration-300 group-hover:translate-x-2 ${
+                        className={`menu-link-inner inline-block text-[clamp(22px,5vw,38px)] font-bold leading-[1.02] tracking-[-0.04em] transition-transform duration-300 group-hover:translate-x-2 ${
                           isActive ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
                         }`}
                       >

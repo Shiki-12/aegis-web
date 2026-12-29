@@ -1,15 +1,18 @@
 /**
  * Central site configuration for AegisPC Web.
- * Update contact email, domain, or repository links here in ONE place.
+ * Update contact email, domain, API endpoint, or repository links here in ONE place.
  */
 
 export const SITE_CONTACT_EMAIL = 'support@aegispc.web.id'
+export const API_BASE_URL =
+  import.meta.env.VITE_AEGIS_API_URL || 'https://api.aegispc.web.id'
 
 export const SITE_CONFIG = {
   name: 'AegisPC',
+  version: 'v1.0.0',
   tagline: 'Autonomous Windows Self-Healing & Performance Agent',
   url: 'https://aegispc.web.id',
-  apiUrl: 'https://api.aegispc.web.id',
+  apiUrl: API_BASE_URL,
   repoUrl: 'https://github.com/shiki-12/aegis-pc',
   releasesUrl: 'https://github.com/shiki-12/aegis-pc/releases/latest',
   issuesUrl: 'https://github.com/shiki-12/aegis-pc/issues',

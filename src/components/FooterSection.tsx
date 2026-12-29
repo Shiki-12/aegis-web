@@ -116,6 +116,11 @@ export function FooterSection({ release, onScrollTop, compact = false }: FooterS
                 </Link>
               </li>
               <li>
+                <Link to="/account" className="editorial-link text-[15px] text-[var(--ink)]">
+                  Account Portal
+                </Link>
+              </li>
+              <li>
                 <a
                   href={SITE_CONFIG.repoUrl}
                   target="_blank"

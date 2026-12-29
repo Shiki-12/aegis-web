@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
-import { ActionPlanMockup, DashboardMockup, FloatingPillMockup } from './AegisMockups'
+import { ActionPlanMockup, AiChatMockup, DashboardMockup, FloatingPillMockup } from './AegisMockups'
 
-type TabId = 'dashboard' | 'action-plan' | 'floating-pill'
+type TabId = 'dashboard' | 'ai-chat' | 'action-plan' | 'floating-pill'
 
 const TABS: Array<{ id: TabId; label: string; tc: string }> = [
   { id: 'dashboard', label: 'Dashboard', tc: '00:00:12:04' },
-  { id: 'action-plan', label: 'Action Plan', tc: '00:00:28:19' },
-  { id: 'floating-pill', label: 'Floating Pill', tc: '00:00:44:08' },
+  { id: 'ai-chat', label: 'AI Chat', tc: '00:00:24:11' },
+  { id: 'action-plan', label: 'Action Plan', tc: '00:00:36:19' },
+  { id: 'floating-pill', label: 'Floating Pill', tc: '00:00:48:08' },
 ]
 
 export function ShowcaseReel() {
@@ -41,7 +42,7 @@ export function ShowcaseReel() {
   return (
     <section id="showcase" className="relative bg-[var(--bg)] pb-12 pt-8 md:pb-20 md:pt-14">
       <div className="editorial-container">
-        {/* Scroll-linked scaled Showcase Frame (0.94 -> 1.0 via GSAP in App.tsx) */}
+        {/* Scroll-linked scaled Showcase Frame (0.94 -> 1.0 via GSAP in HomePage.tsx) */}
         <div className="reel-scale-frame relative mx-auto origin-center overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
           {/* Viewfinder Corner Brackets (exact visual DNA from reference) */}
           <span className="vf-corner left-2 top-2 h-3 w-3 border-l border-t" />
@@ -77,13 +78,14 @@ export function ShowcaseReel() {
             </div>
 
             <div className="bg-[var(--bg)] px-2.5 py-1 font-mono-tech text-[10px] text-[var(--ink)]">
-              TC {liveTc} · AEGIS-CORE
+              TC {liveTc} · AEGIS V1.0.0
             </div>
           </div>
 
-          {/* Interactive Media Canvas — swap with <video src="/media/hero-showcase.mp4" /> when recorded */}
+          {/* Interactive Media Canvas */}
           <div className="min-h-[420px] p-4 sm:min-h-[480px] sm:p-6 md:min-h-[540px] md:p-8">
             {activeTab === 'dashboard' && <DashboardMockup />}
+            {activeTab === 'ai-chat' && <AiChatMockup />}
             {activeTab === 'action-plan' && <ActionPlanMockup />}
             {activeTab === 'floating-pill' && <FloatingPillMockup />}
           </div>

@@ -37,7 +37,7 @@ const SOFTWARE_APP_SCHEMA: Record<string, unknown> = {
   downloadUrl: `${SITE_CONFIG.url}/download`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Windows 10, Windows 11',
-  softwareVersion: '0.9.3',
+  softwareVersion: '1.0.0',
   description:
     'Autonomous Windows 10/11 diagnostics and AI PC support agent with native Rust telemetry, crash log analyzer, Human-in-the-Loop system repair, and LAN multi-PC fleet monitoring.',
   offers: {
@@ -144,6 +144,15 @@ export const SEO_BY_ROUTE: Record<string, SeoMeta> = {
     canonicalPath: '/terms',
     ogType: 'article',
     jsonLd: [ORGANIZATION_SCHEMA, breadcrumb('Terms of Service', '/terms')],
+  },
+  '/account': {
+    title: 'Account Portal — AegisPC Cloud & Devices',
+    description:
+      'Manage your optional AegisPC account, daily Managed AI quota, connected Windows devices, cloud preference backups, and sign-in settings.',
+    canonicalPath: '/account',
+    ogType: 'website',
+    noindex: true,
+    jsonLd: [ORGANIZATION_SCHEMA],
   },
   '/404': {
     title: '404 — Page Not Found | AegisPC',

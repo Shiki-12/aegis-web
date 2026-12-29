@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Download, Minus, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Building2, Check, Download, FileCheck2, Minus, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { SITE_CONFIG } from '../config/site'
 import type { ReleaseInfo } from '../hooks/useLatestRelease'
 
@@ -30,16 +30,16 @@ export function DownloadPage({ release }: DownloadPageProps) {
   ]
 
   const modes = [
-    { feature: 'Real-Time CPU / RAM / Network Telemetry', standard: true, admin: true },
-    { feature: 'Task Manager Replacement & Process Inspector', standard: true, admin: true },
+    { feature: 'Apple-Glass System Monitor & Fastfetch Specs', standard: true, admin: true },
+    { feature: 'Grouped Task Manager, Network Hogs & Process Inspector', standard: true, admin: true },
     { feature: 'Aegis Floating Pill HUD & Focus Boost', standard: true, admin: true },
-    { feature: 'AI Crash Diagnostics & Action Plans (HITL)', standard: true, admin: true },
-    { feature: 'Local SQLite Rollback & Audit History', standard: true, admin: true },
+    { feature: 'Multimodal AI Chat (Ctrl+V, Docs, No-ffmpeg Video)', standard: true, admin: true },
+    { feature: 'Safe PowerShell AST Harness & HITL Action Plans', standard: true, admin: true },
+    { feature: 'Local SQLite Rollback & Before/After Verification', standard: true, admin: true },
     { feature: 'Remote Phone Monitor & Fleet Client', standard: true, admin: true },
     { feature: 'Full Multi-Layer Thermal Sensor Access', standard: false, admin: true },
     { feature: 'Automatic Windows Firewall Rules (Fleet)', standard: false, admin: true },
-    { feature: 'System-Level Startup & Service Repairs', standard: false, admin: true },
-    { feature: 'Windows Restore Point Creation', standard: false, admin: true },
+    { feature: 'System-Level Startup & Windows Restore Points', standard: false, admin: true },
   ]
 
   return (
@@ -50,7 +50,7 @@ export function DownloadPage({ release }: DownloadPageProps) {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span className="text-[var(--ink)]">RELEASE // {release.version.toUpperCase()}</span>
             <span>ARCH: WINDOWS X64</span>
-            <span>INSTALLER: NSIS (.EXE)</span>
+            <span>PACKAGES: NSIS (.EXE) + MSI</span>
             <span>LICENSE: OPEN SOURCE</span>
           </div>
           <Link to="/changelog" className="text-[var(--ink)] transition hover:text-[var(--accent)]">
@@ -62,62 +62,126 @@ export function DownloadPage({ release }: DownloadPageProps) {
       {/* Download Hero */}
       <section className="border-b border-[var(--border)] py-16 md:py-24">
         <div className="editorial-container">
-          <div className="grid grid-cols-1 items-end gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
               <span className="mb-5 inline-flex items-center gap-2 font-mono-tech text-[11px] text-[var(--ink-muted)]">
                 <span className="tally-dot" aria-hidden="true" />
-                <span>(01) Windows Installer</span>
+                <span>(01) Windows Installers</span>
               </span>
-              <h1 className="text-[clamp(40px,5.6vw,84px)] font-bold leading-[0.94] tracking-[-0.045em] text-[var(--ink)]">
-                Download <span className="font-editorial-serif font-normal tracking-[-0.01em]">AegisPC</span> for Windows.
+              <h1 className="text-[clamp(40px,5.4vw,80px)] font-bold leading-[0.94] tracking-[-0.045em] text-[var(--ink)]">
+                Download <span className="font-editorial-serif font-normal tracking-[-0.01em]">AegisPC</span> for
+                Windows.
               </h1>
               <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.6] text-[var(--ink-muted)]">
-                One lightweight native installer built with Rust + Tauri v2. Zero login wall, zero bloatware, and
-                cryptographically signed in-app updates after installation.
+                Choose the recommended NSIS installer with signed in-app auto-updates, or the MSI package for lab and
+                enterprise deployment. Zero login wall, zero bloatware.
               </p>
+              <div className="mt-6 flex flex-wrap gap-5 font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                <Link to="/security" className="editorial-link text-[var(--ink)]">
+                  Security architecture →
+                </Link>
+                <Link to="/account" className="editorial-link text-[var(--ink)]">
+                  Optional cloud account →
+                </Link>
+              </div>
             </div>
 
-            {/* Live Release Card */}
-            <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                <span className="text-[var(--ink)]">LATEST RELEASE</span>
-                <span className="text-[#10b981]">
-                  {release.source === 'fallback' ? 'STABLE MIRROR' : 'LIVE FROM GITHUB'}
-                </span>
-              </div>
-
-              <div className="my-6 flex items-baseline justify-between gap-4">
-                <div className="tabular-nums text-5xl font-bold tracking-[-0.045em] text-[var(--ink)]">
-                  {release.version}
+            {/* Dual Release Artifact Cards (Primary NSIS + Secondary MSI) */}
+            <div className="space-y-4 lg:col-span-6">
+              {/* Primary: NSIS Setup (.exe) */}
+              <div className="border border-[var(--ink)]/30 bg-[var(--surface)] p-6 sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5 font-mono-tech text-[10px]">
+                  <span className="inline-flex items-center gap-2 text-[#10b981]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                    PRIMARY · RECOMMENDED
+                  </span>
+                  <span className="text-[var(--ink-muted)]">
+                    {release.source === 'fallback' ? 'STABLE V1.0.0' : 'LIVE FROM GITHUB'}
+                  </span>
                 </div>
-                <div className="text-right font-mono-tech text-[11px] text-[var(--ink-muted)]">
-                  <div>{release.assetSizeMb ?? 'Windows x64'}</div>
-                  <div className="mt-1">{formatDate(release.publishedAt)}</div>
+
+                <div className="my-5 flex items-baseline justify-between gap-4">
+                  <div>
+                    <div className="text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
+                      NSIS Setup Installer (.exe)
+                    </div>
+                    <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
+                      Supports cryptographic <code className="font-mono text-xs text-[var(--ink)]">minisign</code>{' '}
+                      in-app auto-updates &amp; interactive uninstaller.
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="tabular-nums text-3xl font-bold tracking-[-0.04em] text-[var(--ink)]">
+                      {release.version}
+                    </div>
+                    <div className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                      {release.assetSizeMb ?? 'Windows x64'}
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <a
-                href={release.downloadUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-editorial w-full min-h-[52px] text-[15px]"
-              >
-                <Download className="h-4 w-4" strokeWidth={1.5} />
-                <span>Download {release.assetName ?? 'AegisPC-Setup-x64.exe'}</span>
-              </a>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] text-[var(--ink-muted)]">
                 <a
-                  href={release.releasePageUrl}
+                  href={release.downloadUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-[var(--ink)]"
+                  className="btn-editorial min-h-[50px] w-full text-[14px]"
                 >
-                  Checksums &amp; GitHub Release ↗
+                  <Download className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Download {release.assetName ?? `AegisPC_${release.version.replace(/^v/, '')}_x64-setup.exe`}</span>
                 </a>
-                <Link to="/security" className="hover:text-[var(--ink)]">
-                  Security overview →
-                </Link>
+              </div>
+
+              {/* Secondary: MSI Installer (.msi) */}
+              <div className="border border-[var(--border)] bg-[var(--surface)]/60 p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                    <Building2 className="h-3.5 w-3.5 text-[var(--ink-muted)]" strokeWidth={1.5} />
+                    SECONDARY · ENTERPRISE / LAB
+                  </span>
+                  <span>{release.msiSizeMb ?? 'Windows x64 MSI'}</span>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div className="text-[15px] font-semibold text-[var(--ink)]">MSI Package (.msi)</div>
+                    <p className="mt-0.5 text-[13px] text-[var(--ink-muted)]">
+                      Ideal for IT admins, Group Policy (GPO), and multi-PC studio lab rollouts.
+                    </p>
+                  </div>
+                  <a
+                    href={release.msiDownloadUrl || release.releasePageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-editorial-ghost min-h-[40px] shrink-0 px-4"
+                  >
+                    <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>{release.msiAssetName ? 'Download .msi' : 'Open Release'}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Meta Footer: Date + Checksums */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1 font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                <span>PUBLISHED: {formatDate(release.publishedAt).toUpperCase()}</span>
+                <div className="flex flex-wrap items-center gap-4">
+                  <a
+                    href={release.checksumUrl || release.releasePageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--accent)]"
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>SHA256SUMS.txt ↗</span>
+                  </a>
+                  <a
+                    href={release.releasePageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[var(--ink)]"
+                  >
+                    All assets ↗
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -154,13 +218,13 @@ export function DownloadPage({ release }: DownloadPageProps) {
                   },
                   {
                     step: 'STEP 02',
-                    title: 'Verify integrity',
-                    desc: 'Optional: inspect the open-source code or compare the installer SHA-256 checksum on GitHub.',
+                    title: 'Verify SHA-256',
+                    desc: 'Compare the installer hash against SHA256SUMS.txt published alongside the GitHub release.',
                   },
                   {
                     step: 'STEP 03',
                     title: 'Click "Run anyway"',
-                    desc: 'Proceed with the Dark Aurora NSIS wizard. Future updates are signed and verified via minisign.',
+                    desc: 'Proceed with the Dark Aurora NSIS wizard or MSI installer. Future NSIS updates verify via minisign.',
                   },
                 ].map((item) => (
                   <div key={item.step} className="border border-[var(--border-light)] bg-[var(--paper-2)]/60 p-5">

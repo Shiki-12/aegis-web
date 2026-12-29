@@ -17,6 +17,7 @@ const ROUTES = [
   { route: '/download', output: 'download/index.html' },
   { route: '/changelog', output: 'changelog/index.html' },
   { route: '/support', output: 'support/index.html' },
+  { route: '/account', output: 'account/index.html' },
   { route: '/404', output: '404.html' },
 ]
 

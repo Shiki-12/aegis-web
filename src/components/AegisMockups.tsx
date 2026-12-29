@@ -4,12 +4,16 @@ import {
   AlertTriangle,
   Check,
   Cpu,
+  FileText,
+  Film,
   HardDrive,
+  Image as ImageIcon,
   Laptop,
   RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Terminal,
   Wifi,
   Zap,
 } from 'lucide-react'
@@ -292,6 +296,76 @@ export function ActionPlanMockup({ variant = 'hero' }: { variant?: 'hero' | 'car
       <div className="flex items-center justify-between border-t border-[#edeae3]/10 pt-2.5 font-mono-tech text-[9px] text-[#8c897f]">
         <span>DENYLIST: SYSTEM · CSRSS · WININIT LOCKED</span>
         <span>TOKEN: HITL-8A4C-2026</span>
+      </div>
+    </div>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/*  2B. MULTIMODAL AI CHAT & AST HARNESS MOCKUP                               */
+/* -------------------------------------------------------------------------- */
+export function AiChatMockup() {
+  return (
+    <div className="smoked-glass relative flex h-full w-full flex-col justify-between overflow-hidden p-5 md:p-7">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#10b981]/35 to-transparent" />
+
+      {/* Chrome */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edeae3]/10 pb-3">
+        <div className="flex items-center gap-2.5">
+          <img src="/logo.png" alt="" className="h-4 w-auto shrink-0 object-contain" />
+          <span className="font-mono-tech text-[10px] text-[#edeae3]">
+            AEGIS AI CHAT · V1.0.0 MULTIMODAL
+          </span>
+        </div>
+        <span className="font-mono-tech border border-[#10b981]/35 px-2 py-0.5 text-[9px] text-[#10b981]">
+          45 REQ/DAY · VERIFIED
+        </span>
+      </div>
+
+      {/* Chat Conversation */}
+      <div className="my-4 flex flex-1 flex-col justify-center gap-3.5">
+        {/* User message with multimodal chips */}
+        <div className="ml-auto w-full max-w-xl border border-[#edeae3]/15 bg-[#edeae3]/[0.05] p-4">
+          <div className="mb-2 flex flex-wrap gap-1.5 font-mono-tech text-[9px]">
+            <span className="inline-flex items-center gap-1 border border-[#edeae3]/15 px-2 py-0.5 text-[#edeae3]">
+              <ImageIcon className="h-2.5 w-2.5" strokeWidth={1.5} /> Ctrl+V screenshot.png
+            </span>
+            <span className="inline-flex items-center gap-1 border border-[#edeae3]/15 px-2 py-0.5 text-[#edeae3]">
+              <Film className="h-2.5 w-2.5" strokeWidth={1.5} /> 4 keyframes (no ffmpeg)
+            </span>
+            <span className="inline-flex items-center gap-1 border border-[#edeae3]/15 px-2 py-0.5 text-[#edeae3]">
+              <FileText className="h-2.5 w-2.5" strokeWidth={1.5} /> crash-dump.log
+            </span>
+          </div>
+          <p className="text-[13px] leading-relaxed text-[#edeae3]/90">
+            My game keeps freezing right after shader compilation. What is triggering the spike?
+          </p>
+        </div>
+
+        {/* Agent response with 2-layer AST call */}
+        <div className="w-full max-w-2xl border border-[#edeae3]/12 bg-[#0d0d0c]/90 p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[9px]">
+            <span className="inline-flex items-center gap-1.5 text-[#10b981]">
+              <Terminal className="h-3 w-3" strokeWidth={1.5} />
+              SAFE POWERSHELL AST · TIER-1 READ-ONLY
+            </span>
+            <span className="text-[#8c897f]">MASKED: &lt;USER&gt; · &lt;REDACTED&gt;</span>
+          </div>
+          <div className="mb-3 border-b border-[#edeae3]/10 pb-2 font-mono text-[11px] text-[#8c897f]">
+            Get-WinEvent -LogName Application -MaxEvents 12 | Where-Object Id -eq 1000
+          </div>
+          <p className="text-[13px] leading-relaxed text-[#edeae3]/90">
+            Local doc extraction and keyframe analysis point to a stale GPU shader cache on{' '}
+            <code className="font-mono text-xs text-[#edeae3]">nvwgf2umx.dll</code>. A safe, reversible Tier-2 Action
+            Plan is ready for your approval — zero silent mutations performed.
+          </p>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edeae3]/10 pt-2.5 font-mono-tech text-[9px] text-[#8c897f]">
+        <span>DOCS: .PDF · .DOCX · .XLSX · .MD · .LOG</span>
+        <span className="text-[#edeae3]">RUST STATIC + PARSER::PARSEINPUT AST</span>
       </div>
     </div>
   )
