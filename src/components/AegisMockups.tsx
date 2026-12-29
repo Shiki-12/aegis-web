@@ -38,7 +38,7 @@ export function DashboardMockup({ compact = false }: { compact?: boolean }) {
       {/* Window Chrome */}
       <div className="flex items-center justify-between border-b border-[#edeae3]/10 pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+          <img src="/logo.png" alt="" className="h-4 w-auto shrink-0 object-contain" />
           <span className="font-mono-tech text-[10px] text-[#edeae3]">AEGIS-DESKTOP · SYSTEM MONITOR</span>
         </div>
         <div className="flex items-center gap-3 font-mono-tech text-[10px] text-[#8c897f]">
@@ -324,7 +324,7 @@ export function FloatingPillMockup({ mode = 'hero' }: { mode?: 'hero' | 'ram' })
       <div className="relative z-10 my-6 flex flex-col items-center justify-center gap-6">
         <div className="smoked-glass flex flex-wrap items-center gap-4 rounded-full px-5 py-2.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
           <div className="flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${focusBoost ? 'bg-[#10b981]' : 'bg-[#ff3b1f]'}`} />
+            <img src="/logo.png" alt="" className="h-4 w-auto shrink-0 object-contain" />
             <span className="text-xs font-semibold tracking-[-0.02em] text-[#edeae3]">AegisPC</span>
           </div>
           <span className="h-3.5 w-px bg-[#edeae3]/15" />

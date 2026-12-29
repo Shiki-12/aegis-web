@@ -118,7 +118,10 @@ export function FooterSection({ release, onNavigate }: FooterSectionProps) {
 
         {/* Bottom Copyright Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] py-5 font-mono-tech text-[11px] text-[var(--ink-muted)]">
-          <span>© 2026 AEGISPC. BUILT WITH RUST + TAURI V2.</span>
+          <span className="inline-flex items-center gap-2.5">
+            <img src="/logo.png" alt="" className="h-4 w-auto shrink-0 object-contain opacity-90" />
+            <span>© 2026 AEGISPC. BUILT WITH RUST + TAURI V2.</span>
+          </span>
           <button
             type="button"
             onClick={() => onNavigate('#top')}

@@ -1,6 +1,18 @@
-# AegisPC Web
+<p align="center">
+  <img src="./public/logo-banner.png" alt="AegisPC Logo" width="100%" />
+</p>
 
-Official landing page for **[AegisPC](https://github.com/Shiki-12/aegis-pc)** — an autonomous Windows self-healing & performance agent built with Rust + Tauri v2.
+<h1 align="center">AegisPC Web</h1>
+
+<p align="center">
+  Official landing page for <strong><a href="https://github.com/Shiki-12/aegis-pc">AegisPC</a></strong> — an autonomous Windows self-healing &amp; performance agent built with Rust + Tauri v2.
+</p>
+
+<p align="center">
+  <a href="https://aegispc.web.id/"><strong>aegispc.web.id →</strong></a>
+</p>
+
+---
 
 Designed with Swiss editorial grid discipline, live technical metadata slate, smooth Lenis inertia scrolling, GSAP ScrollTrigger choreography, and interactive Dark Smoked Glass UI previews.
 

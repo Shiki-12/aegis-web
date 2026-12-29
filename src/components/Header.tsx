@@ -63,9 +63,16 @@ export function Header({ release, menuOpen, setMenuOpen, onNavigate }: HeaderPro
                 setMenuOpen(false)
                 onNavigate('#top')
               }}
-              className="inline-flex items-center gap-2 text-[20px] font-bold tracking-[-0.035em] text-[var(--ink)]"
+              className="inline-flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.035em] text-[var(--ink)]"
               aria-label="AegisPC home"
             >
+              <img
+                src="/logo.png"
+                alt=""
+                width={38}
+                height={28}
+                className="h-7 w-auto shrink-0 object-contain"
+              />
               <span>AegisPC</span>
             </a>
           </div>
