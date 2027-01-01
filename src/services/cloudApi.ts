@@ -371,20 +371,23 @@ export async function getAccountMe(token: string): Promise<AccountUser> {
 }
 
 export async function getAiQuota(token: string): Promise<AiQuotaResponse> {
-  const data = await requestJson<Record<string, unknown>>('/v1/ai/quota', { token })
-  const dailyLimit = Number(data.dailyLimit ?? data.limit ?? 45)
-  const usedToday = Number(data.usedToday ?? data.used ?? 0)
+  // /v1/ai/quota requires a signed desktop client. The browser reads quota from the account profile.
+  const data = await requestJson<Record<string, unknown>>('/v1/account/me', { token })
+  const quota =
+    data.quota && typeof data.quota === 'object' ? (data.quota as Record<string, unknown>) : data
+  const dailyLimit = Number(quota.dailyLimit ?? quota.limit ?? 45)
+  const usedToday = Number(quota.usedToday ?? quota.used ?? 0)
   const remainingToday = Number(
-    data.remainingToday ?? data.remaining ?? Math.max(0, dailyLimit - usedToday)
+    quota.remainingToday ?? quota.remaining ?? Math.max(0, dailyLimit - usedToday)
   )
 
   return {
     usedToday,
     dailyLimit,
     remainingToday,
-    resetsAt: typeof data.resetsAt === 'string' ? data.resetsAt : null,
-    model: typeof data.model === 'string' ? data.model : typeof data.defaultModel === 'string' ? data.defaultModel : null,
-    plan: typeof data.plan === 'string' ? data.plan : 'verified',
+    resetsAt: typeof quota.resetsAt === 'string' ? quota.resetsAt : null,
+    model: typeof quota.model === 'string' ? quota.model : typeof data.defaultModel === 'string' ? data.defaultModel : null,
+    plan: typeof quota.tier === 'string' ? quota.tier : typeof quota.plan === 'string' ? quota.plan : 'verified',
   }
 }
 
@@ -413,22 +416,17 @@ export async function removeDevice(token: string, deviceId: string): Promise<voi
 }
 
 export async function getCloudSyncSnapshot(token: string): Promise<CloudSyncSnapshot> {
-  const data = await requestJson<Record<string, unknown>>('/v1/account/sync', { token })
+  // Desktop sync requires attestation. The signed-in browser reads the snapshot from /v1/account/me.
+  const data = await requestJson<Record<string, unknown>>('/v1/account/me', { token })
+  const sync = data.sync && typeof data.sync === 'object' ? (data.sync as Record<string, unknown>) : {}
   const prefs =
-    data.preferences && typeof data.preferences === 'object'
-      ? (data.preferences as Record<string, unknown>)
-      : data.payload && typeof data.payload === 'object'
-        ? (data.payload as Record<string, unknown>)
-        : {}
+    sync.preferences && typeof sync.preferences === 'object'
+      ? (sync.preferences as Record<string, unknown>)
+      : {}
 
   return {
-    revision: Number(data.revision ?? data.version ?? 0),
-    updatedAt:
-      typeof data.updatedAt === 'string'
-        ? data.updatedAt
-        : typeof data.syncedAt === 'string'
-          ? data.syncedAt
-          : null,
+    revision: Number(sync.revision ?? data.syncRevision ?? 0),
+    updatedAt: typeof sync.updatedAt === 'string' ? sync.updatedAt : null,
     preferences: prefs,
     raw: data,
   }
