@@ -11,6 +11,20 @@ export interface ChangelogRelease {
 
 export const FALLBACK_CHANGELOG: ChangelogRelease[] = [
   {
+    version: 'v1.5.1',
+    date: 'January 2, 2027',
+    title: 'Instant E2EE Telemetry Sync & Post-Restart Reliability Hotfix',
+    url: 'https://github.com/shiki-12/aegis-pc/releases/tag/v1.5.1',
+    summary:
+      'Cloud Remote hotfix: the first encrypted telemetry frame arrives immediately, sequence numbers stay monotonic across PC restarts, and Android Overview hydrates in under 1.2s. Cloud minimum client version stays 1.2.0.',
+    items: [
+      { tag: 'FIX', text: 'Outbound E2EE seq is max(last_seq + 1, unix_ms) and persisted to relay_seq.json, so a PC restart no longer drops packets a still-open phone would reject as seq <= lastSeq.' },
+      { tag: 'IMPROVED', text: 'When viewer_state becomes active, the desktop immediately pushes one e2ee_telemetry frame from fast metrics plus the last topApps cache, without waiting for the 2.5s timer.' },
+      { tag: 'IMPROVED', text: 'Android Overview hydrates from /v1/relay/status plus /v1/relay/snapshot in under 1.2s on cold start and under 0.5s on resume.' },
+      { tag: 'FIX', text: 'HTTP snapshots use an isolated ReplayGuard, separate from the live WebSocket stream, so a cached snapshot cannot poison live telemetry sequence tracking.' },
+    ],
+  },
+  {
     version: 'v1.5.0',
     date: 'January 2, 2027',
     title: 'E2EE Cloud Remote Ecosystem, Mobile Companion & Unified Chat',

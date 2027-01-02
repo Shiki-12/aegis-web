@@ -219,16 +219,16 @@ export const MARQUEE_ROW_2: MarqueeToken[] = [
   { label: 'WIN32 DPAPI', style: 'light' },
   { label: 'HITL GATE', style: 'bold' },
   { label: 'LOCAL PRIVACY', style: 'serif' },
-  { label: 'V1.5.0', style: 'light' },
+  { label: 'V1.5.1', style: 'light' },
 ]
 
 export const DEVLOG_ENTRIES: DevlogEntry[] = [
   {
     date: 'January 2, 2027',
     category: 'Release',
-    title: 'AegisPC v1.5.0: Windows + Android + E2EE Cloud Remote',
+    title: 'AegisPC v1.5.1: Instant E2EE Telemetry Sync Hotfix',
     excerpt:
-      'The ecosystem release ships the Android companion, Zero-Knowledge Cloud Remote, unified encrypted chat, max-3 device slots, and 3-tier performance presets.',
+      'Cloud Remote now hydrates Android Overview in under 1.2s, keeps monotonic seq across PC restarts, and pushes the first telemetry frame immediately.',
     visualId: 'devlog-installer',
   },
   {

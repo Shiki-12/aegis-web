@@ -109,7 +109,7 @@ export function DownloadPage({ release }: DownloadPageProps) {
 
                 <a href={release.downloadUrl} target="_blank" rel="noreferrer" className="btn-editorial min-h-[50px] w-full text-[14px]">
                   <Download className="h-4 w-4" strokeWidth={1.5} />
-                  <span>{fill(t.download.downloadExe, { name: release.assetName ?? 'AegisPC_1.5.0_x64-setup.exe' })}</span>
+                  <span>{fill(t.download.downloadExe, { name: release.assetName ?? 'AegisPC_1.5.1_x64-setup.exe' })}</span>
                 </a>
               </div>
 
@@ -174,7 +174,7 @@ export function DownloadPage({ release }: DownloadPageProps) {
                   className="btn-editorial min-h-[50px] w-full text-[14px]"
                 >
                   <Download className="h-4 w-4" strokeWidth={1.5} />
-                  <span>{fill(t.download.downloadApk, { name: release.apkArmAssetName ?? 'AegisPC_Mobile_1.5.0_arm64-v8a.apk' })}</span>
+                  <span>{fill(t.download.downloadApk, { name: release.apkArmAssetName ?? 'AegisPC_Mobile_1.5.1_arm64-v8a.apk' })}</span>
                 </a>
               </div>
 

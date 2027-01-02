@@ -9,7 +9,7 @@ export const API_BASE_URL =
 
 export const SITE_CONFIG = {
   name: 'AegisPC',
-  version: 'v1.5.0',
+  version: 'v1.5.1',
   tagline: 'Windows Desktop + Android Companion + Zero-Knowledge E2EE Cloud Remote',
   url: 'https://aegispc.web.id',
   apiUrl: API_BASE_URL,

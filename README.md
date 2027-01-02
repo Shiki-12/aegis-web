@@ -21,7 +21,7 @@ Designed with Swiss editorial grid discipline, live technical metadata slate, sm
 ## Features
 
 - **Editorial Technical Design System** — Alternating ink (`#0b0b0a`), elevated dark (`#151513`), and paper (`#edeae3`) sections with `1px` hairline dividers and fluid typography (`Inter`, `JetBrains Mono`, `Instrument Serif`).
-- **Live GitHub Releases Integration** — Fetches the latest release from `api.github.com/repos/Shiki-12/Aegis-pc/releases/latest` (cached in `sessionStorage` with graceful fallback to `v1.5.0`) to keep version badges, `/download`, `/changelog`, Windows `.exe` / `.msi`, Android `.apk`, and `SHA256SUMS.txt` automatically up to date.
+- **Live GitHub Releases Integration** — Fetches the latest release from `api.github.com/repos/Shiki-12/Aegis-pc/releases/latest` (cached in `sessionStorage` with graceful fallback to `v1.5.1`) to keep version badges, `/download`, `/changelog`, Windows `.exe` / `.msi`, Android `.apk`, and `SHA256SUMS.txt` automatically up to date.
 - **Full EN / ID Switcher** — SSR-safe language context defaults to English for prerender, then hydrates `aegis_web_lang` from `localStorage`.
 - **Production Legal, Trust & Docs Pages** — Dedicated editorial routes for `/privacy` (Google OAuth Limited Use, Android, Cloud Remote), `/terms` (HITL & Admin responsibility), `/security` (Trust Center + E2EE relay), `/download` (Windows + Android installers), `/changelog`, and `/support` (searchable FAQ + contact channels).
 - **Static SSR Prerendering & SEO** — Build-time prerender via `scripts/prerender.mjs` outputs full semantic HTML, canonical URLs, OpenGraph, Twitter Cards, and JSON-LD (`Organization`, `SoftwareApplication`, `FAQPage`) for every route, paired with `robots.txt`, `sitemap.xml`, `/.well-known/security.txt`, and `vercel.json`.
@@ -83,7 +83,7 @@ Interactive UI mockups are used out of the box. To swap in real screenshots or r
 | `/` | Official landing page & interactive Dark Smoked Glass showcase |
 | `/download` | Windows NSIS/MSI and Android APK installers, SHA-256, SmartScreen, pairing steps |
 | `/security` | Trust Center: HITL, 2-layer PowerShell AST, E2EE Cloud Relay, 4-layer API gate |
-| `/changelog` | Bilingual release notes for v1.5.0 and earlier Windows builds |
+| `/changelog` | Bilingual release notes for v1.5.1 and earlier Windows builds |
 | `/support` | Searchable FAQ & direct support/security contact channels |
 | `/privacy` | Local-first Privacy Policy & Google API Limited Use disclosure |
 | `/terms` | Terms of Service (HITL responsibility, AI advisory disclaimer, Fleet Hub) |

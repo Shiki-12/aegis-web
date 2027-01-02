@@ -302,7 +302,7 @@ export const id: Messages = {
       { label: 'WIN32 DPAPI', style: 'light' },
       { label: 'HITL GATE', style: 'bold' },
       { label: 'ZERO-KNOWLEDGE', style: 'serif' },
-      { label: 'V1.5.0', style: 'light' },
+      { label: 'V1.5.1', style: 'light' },
     ],
   },
   devlog: {
@@ -315,9 +315,9 @@ export const id: Messages = {
       {
         date: '2 Januari 2027',
         category: 'Rilis',
-        title: 'AegisPC v1.5.0: Windows + Android + Cloud Remote E2EE',
+        title: 'AegisPC v1.5.1: Hotfix Sinkron Telemetri E2EE Instan',
         excerpt:
-          'Rilis ekosistem menghadirkan companion Android, Cloud Remote Zero-Knowledge, chat terenkripsi terpadu, slot maks. 3 perangkat, dan preset performa 3 tingkat.',
+          'Cloud Remote kini menghidrasi Overview Android dalam waktu kurang dari 1,2 dtk, menjaga seq monoton setelah PC restart, dan mendorong frame telemetri pertama secara instan.',
         visualId: 'devlog-installer',
       },
       {
@@ -376,7 +376,7 @@ export const id: Messages = {
     rollback: 'Rollback',
     denylist: 'DENYLIST: SYSTEM · CSRSS · WININIT TERKUNCI',
     token: 'TOKEN: HITL-8A4C-2026',
-    chatChrome: 'CHAT AI AEGIS · V1.5.0 MULTIMODAL',
+    chatChrome: 'CHAT AI AEGIS · V1.5.1 MULTIMODAL',
     chatQuota: '45 REQ/HARI · TERVERIFIKASI',
     chatUser:
       'Game saya terus freeze tepat setelah kompilasi shader. Apa yang memicu lonjakan itu?',
@@ -522,7 +522,7 @@ export const id: Messages = {
     smartStep3Title: 'Klik "Run anyway"',
     smartStep3Copy: 'Lanjutkan wizard NSIS Dark Aurora atau installer MSI. Pembaruan NSIS berikutnya diverifikasi via minisign.',
     upgradeNote:
-      'Sudah memakai v1.2.x? Buka Settings → Check for Updates untuk memasang paket v1.5.0 bertanda tangan. Klien v1.2.x lama tetap bisa dibuka karena versi minimum cloud tetap 1.2.0.',
+      'Sudah memakai v1.2.x atau v1.5.0? Buka Settings → Check for Updates untuk memasang paket v1.5.1 bertanda tangan. Klien lama tetap bisa dibuka karena versi minimum cloud tetap 1.2.0.',
     verifyEyebrow: '(04) Verifikasi',
     verifyTitle: 'Checksum SHA-256',
     verifyLead: 'Unduh SHA256SUMS.txt dan bandingkan hash sebelum memasang paket Windows atau Android.',
@@ -656,6 +656,19 @@ export const id: Messages = {
     liveSummary: 'Rilis installer Windows dan Android yang diperbarui.',
     releases: [
       {
+        version: 'v1.5.1',
+        date: '2 Januari 2027',
+        title: 'Hotfix Sinkron Telemetri E2EE Instan & Keandalan Setelah Restart',
+        summary:
+          'Hotfix Cloud Remote: frame telemetri terenkripsi pertama tiba segera, nomor urut tetap monoton setelah PC restart, dan Overview Android terhidrasi dalam waktu kurang dari 1,2 dtk. Versi klien minimum cloud tetap 1.2.0.',
+        items: [
+          { tag: 'FIX', text: 'Seq E2EE keluar kini max(last_seq + 1, unix_ms) dan disimpan ke relay_seq.json, sehingga restart PC tidak lagi membuat paket dibuang ponsel yang masih terbuka sebagai seq <= lastSeq.' },
+          { tag: 'IMPROVED', text: 'Saat viewer_state menjadi aktif, desktop langsung mendorong satu frame e2ee_telemetry dari metrik cepat plus cache topApps terakhir, tanpa menunggu timer 2,5 dtk.' },
+          { tag: 'IMPROVED', text: 'Overview Android terhidrasi dari /v1/relay/status plus /v1/relay/snapshot dalam waktu kurang dari 1,2 dtk saat cold start dan kurang dari 0,5 dtk saat resume.' },
+          { tag: 'FIX', text: 'Snapshot HTTP memakai ReplayGuard terisolasi, terpisah dari stream WebSocket live, sehingga snapshot cache tidak meracuni pelacakan sequence telemetri live.' },
+        ],
+      },
+      {
         version: 'v1.5.0',
         date: '2 Januari 2027',
         title: 'Ekosistem Cloud Remote E2EE, Companion Seluler & Chat Terpadu',
@@ -750,7 +763,7 @@ export const id: Messages = {
         category: 'Android & Cloud',
         question: 'Bagaimana cara memasang APK companion Android AegisPC?',
         answer:
-          'Unduh AegisPC_Mobile_1.5.0_arm64-v8a.apk dari aegispc.web.id/download (atau APK universal jika ponsel Anda bukan arm64). Buka file tersebut, izinkan Install unknown apps jika Android memintanya, lalu jalankan AegisPC Mobile. Diperlukan Android 7.0 / API 24 atau lebih baru.',
+          'Unduh AegisPC_Mobile_1.5.1_arm64-v8a.apk dari aegispc.web.id/download (atau APK universal jika ponsel Anda bukan arm64). Buka file tersebut, izinkan Install unknown apps jika Android memintanya, lalu jalankan AegisPC Mobile. Diperlukan Android 7.0 / API 24 atau lebih baru.',
       },
       {
         id: 'pairing-qr',
@@ -799,7 +812,7 @@ export const id: Messages = {
         category: 'Privacy & Account',
         question: 'Apakah saya harus masuk dengan Google untuk memakai AegisPC?',
         answer:
-          'Tidak. AegisPC v1.5.0 tetap local-first dengan Zero Login Wall untuk pemantauan, diagnostik, dan pemeliharaan desktop. Masuk opsional (Google atau Email + OTP 6 digit) membuka kuota AI terkelola yang lebih tinggi, sinkronisasi preferensi, chat terpadu, pairing Cloud Remote, dan pengelolaan perangkat terhubung. Cloud Remote Android mensyaratkan akun yang sama di ponsel dan PC.',
+          'Tidak. AegisPC v1.5.1 tetap local-first dengan Zero Login Wall untuk pemantauan, diagnostik, dan pemeliharaan desktop. Masuk opsional (Google atau Email + OTP 6 digit) membuka kuota AI terkelola yang lebih tinggi, sinkronisasi preferensi, chat terpadu, pairing Cloud Remote, dan pengelolaan perangkat terhubung. Cloud Remote Android mensyaratkan akun yang sama di ponsel dan PC.',
       },
       {
         id: 'google-scopes',
@@ -879,7 +892,7 @@ export const id: Messages = {
     eyebrow: 'Legal & Privasi',
     title: 'Kebijakan Privasi',
     accentWord: 'Privasi',
-    lead: 'AegisPC dibangun di atas aturan rekayasa yang sederhana: data sistem operasi Anda berada di mesin Anda. Kebijakan ini menjelaskan apa yang tetap lokal, apa yang disentuh fitur cloud opsional, serta cara kerja companion Android, Cloud Remote, dan chat terpadu di v1.5.0.',
+    lead: 'AegisPC dibangun di atas aturan rekayasa yang sederhana: data sistem operasi Anda berada di mesin Anda. Kebijakan ini menjelaskan apa yang tetap lokal, apa yang disentuh fitur cloud opsional, serta cara kerja companion Android, Cloud Remote, dan chat terpadu di v1.5.1.',
     glance: 'PRIVASI SEKILAS',
     localFirst: 'LOCAL-FIRST SECARA DEFAULT',
     accountReq: 'KEBUTUHAN AKUN',
@@ -977,7 +990,7 @@ export const id: Messages = {
     lanP1:
       'Fleet Multi-PC Hub AegisPC berkomunikasi secara eksklusif di jaringan area lokal (LAN) memakai TCP 19430 untuk telemetri dan kontrol serta UDP 19431 untuk penemuan beacon lokal. Sesi dilindungi oleh Join Code / PIN dan kunci peran bersama.',
     lanP2:
-      'Remote Phone Monitor LAN juga berjalan di LAN lokal secara default (kecuali Anda secara eksplisit memilih mengeksposnya melalui tunnel eksternal milik Anda sendiri). Cloud Remote adalah jalur internet v1.5.0 dan memakai relay Zero-Knowledge yang dijelaskan di atas.',
+      'Remote Phone Monitor LAN juga berjalan di LAN lokal secara default (kecuali Anda secara eksplisit memilih mengeksposnya melalui tunnel eksternal milik Anda sendiri). Cloud Remote adalah jalur internet v1.5.1 dan memakai relay Zero-Knowledge yang dijelaskan di atas.',
     secTitle: 'Keamanan Kredensial & Data Tersimpan',
     secPlain:
       'Token Windows memakai DPAPI, rahasia Android memakai Keystore, lalu lintas cloud memakai TLS, dan pembaruan ditandatangani secara kriptografis.',
@@ -1210,7 +1223,7 @@ export const id: Messages = {
     devicesTitle: '(02) Perangkat Terhubung ({used} / {max})',
     slots: 'MAKS. 3 SLOT',
     noDevices: 'Belum ada perangkat Windows atau Android yang terhubung.',
-    noDevicesHint: 'Pasang AegisPC v1.5.0 di Windows atau Android lalu masuk untuk menautkan perangkat pertama.',
+    noDevicesHint: 'Pasang AegisPC v1.5.1 di Windows atau Android lalu masuk untuk menautkan perangkat pertama.',
     downloadApp: 'Unduh AegisPC',
     windowsDesktop: 'Windows Desktop',
     androidMobile: 'Android Mobile',
@@ -1284,16 +1297,16 @@ export const id: Messages = {
   seo: {
     homeTitle: 'AegisPC — Dukungan IT Windows + Android, Cloud Remote E2EE',
     homeDesc:
-      'AegisPC v1.5.0: agen diagnostik Windows 10/11, companion Android, dan Cloud Remote Zero-Knowledge E2EE dengan persetujuan Human-in-the-Loop dan rollback satu klik.',
-    downloadTitle: 'Unduh AegisPC v1.5.0 — Windows .exe/.msi & APK Android',
+      'AegisPC v1.5.1: agen diagnostik Windows 10/11, companion Android, dan Cloud Remote Zero-Knowledge E2EE dengan persetujuan Human-in-the-Loop dan rollback satu klik.',
+    downloadTitle: 'Unduh AegisPC v1.5.1 — Windows .exe/.msi & APK Android',
     downloadDesc:
-      'Unduh AegisPC 1.5.0 untuk Windows 10/11 (NSIS/MSI) dan Android 7+ (APK arm64-v8a/universal). Checksum SHA-256, langkah SmartScreen, dan panduan pairing.',
+      'Unduh AegisPC 1.5.1 untuk Windows 10/11 (NSIS/MSI) dan Android 7+ (APK arm64-v8a/universal). Checksum SHA-256, langkah SmartScreen, dan panduan pairing.',
     securityTitle: 'Keamanan AegisPC — HITL, Relay Cloud E2EE & Gerbang API 4 Lapis',
     securityDesc:
-      'Bagaimana AegisPC v1.5.0 mengamankan Windows dan Android dengan token HITL, PowerShell AST 2 lapis, Cloud Remote X25519 E2EE, DPAPI/Keystore, dan pembaruan bertanda tangan.',
-    changelogTitle: 'Catatan Rilis AegisPC — Rilis Windows & Android v1.5.0',
+      'Bagaimana AegisPC v1.5.1 mengamankan Windows dan Android dengan token HITL, PowerShell AST 2 lapis, Cloud Remote X25519 E2EE, DPAPI/Keystore, dan pembaruan bertanda tangan.',
+    changelogTitle: 'Catatan Rilis AegisPC — Rilis Windows & Android v1.5.1',
     changelogDesc:
-      'Ikuti catatan rilis AegisPC untuk Cloud Remote v1.5.0, companion Android, sinkron chat terpadu, dan build desktop Windows sebelumnya.',
+      'Ikuti catatan rilis AegisPC untuk sinkron telemetri E2EE v1.5.1, Cloud Remote, companion Android, chat terpadu, dan build desktop Windows sebelumnya.',
     supportTitle: 'Dukungan & FAQ AegisPC — APK, Pairing, SmartScreen & E2EE',
     supportDesc:
       'Jawaban untuk memasang APK Android, pairing QR, batas 3 perangkat, Standby Mode, SmartScreen, port Fleet LAN, dan penghapusan akun.',
@@ -1312,6 +1325,6 @@ export const id: Messages = {
     orgDesc:
       'Ekosistem dukungan IT Windows dan Android otonom dengan diagnostik PC AI, perbaikan Human-in-the-Loop, dan Cloud Remote Zero-Knowledge E2EE.',
     softwareDesc:
-      'AegisPC v1.5.0 untuk Windows 10/11 dan Android: telemetri Rust native, perbaikan sistem HITL, companion Flutter, dan Cloud Remote X25519 E2EE.',
+      'AegisPC v1.5.1 untuk Windows 10/11 dan Android: telemetri Rust native, perbaikan sistem HITL, companion Flutter, dan Cloud Remote X25519 E2EE.',
   },
 }

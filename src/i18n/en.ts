@@ -300,7 +300,7 @@ export const en = {
       { label: 'WIN32 DPAPI', style: 'light' },
       { label: 'HITL GATE', style: 'bold' },
       { label: 'ZERO-KNOWLEDGE', style: 'serif' },
-      { label: 'V1.5.0', style: 'light' },
+      { label: 'V1.5.1', style: 'light' },
     ],
   },
   devlog: {
@@ -313,9 +313,9 @@ export const en = {
       {
         date: 'January 2, 2027',
         category: 'Release',
-        title: 'AegisPC v1.5.0: Windows + Android + E2EE Cloud Remote',
+        title: 'AegisPC v1.5.1: Instant E2EE Telemetry Sync Hotfix',
         excerpt:
-          'The ecosystem release ships the Android companion, Zero-Knowledge Cloud Remote, unified encrypted chat, max-3 device slots, and 3-tier performance presets.',
+          'Cloud Remote now hydrates Android Overview in under 1.2s, keeps monotonic seq across PC restarts, and pushes the first telemetry frame immediately.',
         visualId: 'devlog-installer',
       },
       {
@@ -374,7 +374,7 @@ export const en = {
     rollback: 'Rollback',
     denylist: 'DENYLIST: SYSTEM · CSRSS · WININIT LOCKED',
     token: 'TOKEN: HITL-8A4C-2026',
-    chatChrome: 'AEGIS AI CHAT · V1.5.0 MULTIMODAL',
+    chatChrome: 'AEGIS AI CHAT · V1.5.1 MULTIMODAL',
     chatQuota: '45 REQ/DAY · VERIFIED',
     chatUser:
       'My game keeps freezing right after shader compilation. What is triggering the spike?',
@@ -520,7 +520,7 @@ export const en = {
     smartStep3Title: 'Click "Run anyway"',
     smartStep3Copy: 'Proceed with the Dark Aurora NSIS wizard or MSI installer. Future NSIS updates verify via minisign.',
     upgradeNote:
-      'Already on v1.2.x? Open Settings → Check for Updates to install the signed v1.5.0 package. Older v1.2.x clients can still launch because the cloud minimum stays 1.2.0.',
+      'Already on v1.2.x or v1.5.0? Open Settings → Check for Updates to install the signed v1.5.1 package. Older clients can still launch because the cloud minimum stays 1.2.0.',
     verifyEyebrow: '(04) Verification',
     verifyTitle: 'SHA-256 checksums',
     verifyLead: 'Download SHA256SUMS.txt and compare hashes before installing Windows or Android packages.',
@@ -654,6 +654,19 @@ export const en = {
     liveSummary: 'Updated Windows and Android installer release.',
     releases: [
       {
+        version: 'v1.5.1',
+        date: 'January 2, 2027',
+        title: 'Instant E2EE Telemetry Sync & Post-Restart Reliability Hotfix',
+        summary:
+          'Cloud Remote hotfix: the first encrypted telemetry frame arrives immediately, sequence numbers stay monotonic across PC restarts, and Android Overview hydrates in under 1.2s. Cloud minimum client version stays 1.2.0.',
+        items: [
+          { tag: 'FIX', text: 'Outbound E2EE seq is max(last_seq + 1, unix_ms) and persisted to relay_seq.json, so a PC restart no longer drops packets a still-open phone would reject as seq <= lastSeq.' },
+          { tag: 'IMPROVED', text: 'When viewer_state becomes active, the desktop immediately pushes one e2ee_telemetry frame from fast metrics plus the last topApps cache, without waiting for the 2.5s timer.' },
+          { tag: 'IMPROVED', text: 'Android Overview hydrates from /v1/relay/status plus /v1/relay/snapshot in under 1.2s on cold start and under 0.5s on resume.' },
+          { tag: 'FIX', text: 'HTTP snapshots use an isolated ReplayGuard, separate from the live WebSocket stream, so a cached snapshot cannot poison live telemetry sequence tracking.' },
+        ],
+      },
+      {
         version: 'v1.5.0',
         date: 'January 2, 2027',
         title: 'E2EE Cloud Remote Ecosystem, Mobile Companion & Unified Chat',
@@ -748,7 +761,7 @@ export const en = {
         category: 'Android & Cloud',
         question: 'How do I install the AegisPC Android companion APK?',
         answer:
-          'Download AegisPC_Mobile_1.5.0_arm64-v8a.apk from aegispc.web.id/download (or the universal APK if your phone is not arm64). Open the file, allow Install unknown apps if Android asks, then launch AegisPC Mobile. Android 7.0 / API 24 or newer is required.',
+          'Download AegisPC_Mobile_1.5.1_arm64-v8a.apk from aegispc.web.id/download (or the universal APK if your phone is not arm64). Open the file, allow Install unknown apps if Android asks, then launch AegisPC Mobile. Android 7.0 / API 24 or newer is required.',
       },
       {
         id: 'pairing-qr',
@@ -797,7 +810,7 @@ export const en = {
         category: 'Privacy & Account',
         question: 'Do I have to sign in with Google to use AegisPC?',
         answer:
-          'No. AegisPC v1.5.0 remains local-first with a Zero Login Wall for desktop monitoring, diagnostics, and maintenance. Optional sign-in (Google or Email + 6-digit OTP) unlocks higher managed-AI quota, preference sync, unified chat, Cloud Remote pairing, and connected device management. Android Cloud Remote requires the same signed-in account on phone and PC.',
+          'No. AegisPC v1.5.1 remains local-first with a Zero Login Wall for desktop monitoring, diagnostics, and maintenance. Optional sign-in (Google or Email + 6-digit OTP) unlocks higher managed-AI quota, preference sync, unified chat, Cloud Remote pairing, and connected device management. Android Cloud Remote requires the same signed-in account on phone and PC.',
       },
       {
         id: 'google-scopes',
@@ -877,7 +890,7 @@ export const en = {
     eyebrow: 'Legal & Privacy',
     title: 'Privacy Policy',
     accentWord: 'Policy',
-    lead: 'AegisPC is built on a simple engineering rule: your operating system data belongs on your machine. This policy explains what stays local, what optional cloud features touch, and how Android companion, Cloud Remote, and unified chat work in v1.5.0.',
+    lead: 'AegisPC is built on a simple engineering rule: your operating system data belongs on your machine. This policy explains what stays local, what optional cloud features touch, and how Android companion, Cloud Remote, and unified chat work in v1.5.1.',
     glance: 'PRIVACY AT A GLANCE',
     localFirst: 'LOCAL-FIRST BY DEFAULT',
     accountReq: 'ACCOUNT REQUIREMENT',
@@ -975,7 +988,7 @@ export const en = {
     lanP1:
       'AegisPC’s Fleet Multi-PC Hub communicates exclusively across your local area network (LAN) using TCP 19430 for telemetry and control and UDP 19431 for local beacon discovery. Sessions are protected by a Join Code / PIN and mutual role lock.',
     lanP2:
-      'LAN Remote Phone Monitor likewise runs on your local LAN by default (unless you explicitly choose to expose it through your own external tunnel). Cloud Remote is the v1.5.0 internet path and uses the Zero-Knowledge relay described above.',
+      'LAN Remote Phone Monitor likewise runs on your local LAN by default (unless you explicitly choose to expose it through your own external tunnel). Cloud Remote is the v1.5.1 internet path and uses the Zero-Knowledge relay described above.',
     secTitle: 'Security of Stored Credentials & Data',
     secPlain:
       'Windows tokens use DPAPI, Android secrets use the Keystore, cloud traffic uses TLS, and updates are cryptographically signed.',
@@ -1208,7 +1221,7 @@ export const en = {
     devicesTitle: '(02) Connected Devices ({used} / {max})',
     slots: 'MAX 3 SLOTS',
     noDevices: 'No Windows or Android devices connected yet.',
-    noDevicesHint: 'Install AegisPC v1.5.0 on Windows or Android and sign in to link your first device.',
+    noDevicesHint: 'Install AegisPC v1.5.1 on Windows or Android and sign in to link your first device.',
     downloadApp: 'Download AegisPC',
     windowsDesktop: 'Windows Desktop',
     androidMobile: 'Android Mobile',
@@ -1282,16 +1295,16 @@ export const en = {
   seo: {
     homeTitle: 'AegisPC — Windows + Android IT Support, E2EE Cloud Remote',
     homeDesc:
-      'AegisPC v1.5.0: Windows 10/11 diagnostic agent, Android companion, and Zero-Knowledge E2EE Cloud Remote with Human-in-the-Loop approval and one-click rollback.',
-    downloadTitle: 'Download AegisPC v1.5.0 — Windows .exe/.msi & Android APK',
+      'AegisPC v1.5.1: Windows 10/11 diagnostic agent, Android companion, and Zero-Knowledge E2EE Cloud Remote with Human-in-the-Loop approval and one-click rollback.',
+    downloadTitle: 'Download AegisPC v1.5.1 — Windows .exe/.msi & Android APK',
     downloadDesc:
-      'Download AegisPC 1.5.0 for Windows 10/11 (NSIS/MSI) and Android 7+ (arm64-v8a/universal APK). SHA-256 checksums, SmartScreen steps, and pairing guide.',
+      'Download AegisPC 1.5.1 for Windows 10/11 (NSIS/MSI) and Android 7+ (arm64-v8a/universal APK). SHA-256 checksums, SmartScreen steps, and pairing guide.',
     securityTitle: 'AegisPC Security — HITL, E2EE Cloud Relay & 4-Layer API Gate',
     securityDesc:
-      'How AegisPC v1.5.0 secures Windows and Android with HITL tokens, 2-layer PowerShell AST, X25519 E2EE Cloud Remote, DPAPI/Keystore, and signed updates.',
-    changelogTitle: 'AegisPC Changelog — v1.5.0 Windows & Android Releases',
+      'How AegisPC v1.5.1 secures Windows and Android with HITL tokens, 2-layer PowerShell AST, X25519 E2EE Cloud Remote, DPAPI/Keystore, and signed updates.',
+    changelogTitle: 'AegisPC Changelog — v1.5.1 Windows & Android Releases',
     changelogDesc:
-      'Follow AegisPC release notes for v1.5.0 Cloud Remote, Android companion, unified chat sync, and earlier Windows desktop builds.',
+      'Follow AegisPC release notes for v1.5.1 E2EE telemetry sync, Cloud Remote, Android companion, unified chat, and earlier Windows desktop builds.',
     supportTitle: 'AegisPC Support & FAQ — APK, Pairing, SmartScreen & E2EE',
     supportDesc:
       'Answers for installing the Android APK, QR pairing, 3-device limits, Standby Mode, SmartScreen, Fleet LAN ports, and account deletion.',
@@ -1310,7 +1323,7 @@ export const en = {
     orgDesc:
       'Autonomous Windows and Android IT support ecosystem with AI PC diagnostics, Human-in-the-Loop repair, and Zero-Knowledge E2EE Cloud Remote.',
     softwareDesc:
-      'AegisPC v1.5.0 for Windows 10/11 and Android: native Rust telemetry, HITL system repair, Flutter companion, and X25519 E2EE Cloud Remote.',
+      'AegisPC v1.5.1 for Windows 10/11 and Android: native Rust telemetry, HITL system repair, Flutter companion, and X25519 E2EE Cloud Remote.',
   },
 }
 

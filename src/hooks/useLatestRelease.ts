@@ -22,10 +22,10 @@ export interface ReleaseInfo {
 }
 
 const API_URL = 'https://api.github.com/repos/Shiki-12/Aegis-pc/releases/latest'
-const CACHE_KEY = 'aegispc_latest_release_v3'
+const CACHE_KEY = 'aegispc_latest_release_v4'
 const CACHE_TTL_MS = 1000 * 60 * 30
-const FALLBACK_VERSION = 'v1.5.0'
-const FALLBACK_TAG = 'v1.5.0'
+const FALLBACK_VERSION = 'v1.5.1'
+const FALLBACK_TAG = 'v1.5.1'
 
 function assetUrl(name: string) {
   return `${SITE_CONFIG.repoUrl}/releases/download/${FALLBACK_TAG}/${name}`
@@ -37,20 +37,20 @@ function formatMb(bytes: number) {
 
 export const FALLBACK_RELEASE: ReleaseInfo = {
   version: FALLBACK_VERSION,
-  downloadUrl: assetUrl('AegisPC_1.5.0_x64-setup.exe'),
+  downloadUrl: assetUrl('AegisPC_1.5.1_x64-setup.exe'),
   releasePageUrl: `${SITE_CONFIG.repoUrl}/releases/tag/${FALLBACK_TAG}`,
-  publishedAt: '2027-01-02T03:11:17Z',
-  assetName: 'AegisPC_1.5.0_x64-setup.exe',
-  assetSizeMb: '5.74 MB',
-  msiDownloadUrl: assetUrl('AegisPC_1.5.0_x64_en-US.msi'),
-  msiAssetName: 'AegisPC_1.5.0_x64_en-US.msi',
+  publishedAt: '2027-01-02T06:27:07Z',
+  assetName: 'AegisPC_1.5.1_x64-setup.exe',
+  assetSizeMb: '5.75 MB',
+  msiDownloadUrl: assetUrl('AegisPC_1.5.1_x64_en-US.msi'),
+  msiAssetName: 'AegisPC_1.5.1_x64_en-US.msi',
   msiSizeMb: '7.27 MB',
-  apkArmDownloadUrl: assetUrl('AegisPC_Mobile_1.5.0_arm64-v8a.apk'),
-  apkArmAssetName: 'AegisPC_Mobile_1.5.0_arm64-v8a.apk',
+  apkArmDownloadUrl: assetUrl('AegisPC_Mobile_1.5.1_arm64-v8a.apk'),
+  apkArmAssetName: 'AegisPC_Mobile_1.5.1_arm64-v8a.apk',
   apkArmSizeMb: '35.3 MB',
-  apkUniversalDownloadUrl: assetUrl('AegisPC_Mobile_1.5.0_universal.apk'),
-  apkUniversalAssetName: 'AegisPC_Mobile_1.5.0_universal.apk',
-  apkUniversalSizeMb: '79 MB',
+  apkUniversalDownloadUrl: assetUrl('AegisPC_Mobile_1.5.1_universal.apk'),
+  apkUniversalAssetName: 'AegisPC_Mobile_1.5.1_universal.apk',
+  apkUniversalSizeMb: '79.1 MB',
   checksumUrl: assetUrl('SHA256SUMS.txt'),
   source: 'fallback',
 }
@@ -138,7 +138,7 @@ export function useLatestRelease(): ReleaseInfo {
         }
       })
       .catch(() => {
-        // Stay on graceful v1.5.0 fallback silently
+        // Stay on graceful v1.5.1 fallback silently
       })
 
     return () => controller.abort()

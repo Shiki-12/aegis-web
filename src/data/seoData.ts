@@ -43,7 +43,7 @@ function softwareAppSchema(copy: Messages): Record<string, unknown> {
     downloadUrl: `${SITE_CONFIG.url}/download`,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Windows 10, Windows 11, Android',
-    softwareVersion: '1.5.0',
+    softwareVersion: SITE_CONFIG.version.replace(/^v/, ''),
     description: copy.seo.softwareDesc,
     offers: {
       '@type': 'Offer',
