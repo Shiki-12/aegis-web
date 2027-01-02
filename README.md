@@ -1,94 +1,129 @@
-<p align="center">
-  <img src="./public/logo-banner.png" alt="AegisPC Logo" width="100%" />
-</p>
+<div align="center">
 
-<h1 align="center">AegisPC Web</h1>
+<img src="./public/logo.png" alt="AegisPC logo" width="110" />
 
-<p align="center">
-  Official landing page for <strong><a href="https://github.com/Shiki-12/aegis-pc">AegisPC</a></strong> — a Windows Desktop + Android Companion ecosystem with Zero-Knowledge E2EE Cloud Remote, built with Rust + Tauri v2 + Flutter.
-</p>
+# AegisPC Web Portal
 
-<p align="center">
-  <a href="https://aegispc.web.id/"><strong>aegispc.web.id →</strong></a>
-</p>
+**Windows Desktop + Android Companion + Zero-Knowledge E2EE Cloud Remote**
+
+Official public site for the AegisPC v1.5.1 ecosystem, served at [aegispc.web.id](https://aegispc.web.id).
+
+[![Live: aegispc.web.id](https://img.shields.io/badge/Live-aegispc.web.id-0b0b0a?style=flat-square)](https://aegispc.web.id)
+[![Ecosystem v1.5.1](https://img.shields.io/badge/Ecosystem-v1.5.1-0b0b0a?style=flat-square)](https://github.com/Shiki-12/Aegis-pc/releases/tag/v1.5.1)
+[![React + Vite + TypeScript](https://img.shields.io/badge/React%20%2B%20Vite%20%2B%20TypeScript-0b0b0a?style=flat-square)](https://react.dev)
+[![Bilingual EN / ID](https://img.shields.io/badge/Bilingual-EN%20%2F%20ID-0b0b0a?style=flat-square)](#ssr-safe-bilingual-en--id-switcher)
+[![Vercel Prerendered](https://img.shields.io/badge/Vercel-Prerendered-0b0b0a?style=flat-square)](#static-prerendering--seo-pipeline)
+
+</div>
 
 ---
 
-Designed with Swiss editorial grid discipline, live technical metadata slate, smooth Lenis inertia scrolling, GSAP ScrollTrigger choreography, and interactive Dark Smoked Glass UI previews.
+## What This Repository Hosts
 
----
+This repository is the production source for the AegisPC marketing, download, trust, legal, and account portal. The live deployment is [https://aegispc.web.id](https://aegispc.web.id). Canonical URLs in prerendered HTML use `https://aegispc.web.id`.
 
-## Features
+The UI is a dark editorial / Swiss technical grid: `--bg: #0b0b0a` surfaces, large display type, italic serif accents, monospace `tabular-nums`, and 1px hairline rules. Contact email, domain, API base, and repository URLs live in [`src/config/site.ts`](src/config/site.ts).
 
-- **Editorial Technical Design System** — Alternating ink (`#0b0b0a`), elevated dark (`#151513`), and paper (`#edeae3`) sections with `1px` hairline dividers and fluid typography (`Inter`, `JetBrains Mono`, `Instrument Serif`).
-- **Live GitHub Releases Integration** — Fetches the latest release from `api.github.com/repos/Shiki-12/Aegis-pc/releases/latest` (cached in `sessionStorage` with graceful fallback to `v1.5.1`) to keep version badges, `/download`, `/changelog`, Windows `.exe` / `.msi`, Android `.apk`, and `SHA256SUMS.txt` automatically up to date.
-- **Full EN / ID Switcher** — SSR-safe language context defaults to English for prerender, then hydrates `aegis_web_lang` from `localStorage`.
-- **Production Legal, Trust & Docs Pages** — Dedicated editorial routes for `/privacy` (Google OAuth Limited Use, Android, Cloud Remote), `/terms` (HITL & Admin responsibility), `/security` (Trust Center + E2EE relay), `/download` (Windows + Android installers), `/changelog`, and `/support` (searchable FAQ + contact channels).
-- **Static SSR Prerendering & SEO** — Build-time prerender via `scripts/prerender.mjs` outputs full semantic HTML, canonical URLs, OpenGraph, Twitter Cards, and JSON-LD (`Organization`, `SoftwareApplication`, `FAQPage`) for every route, paired with `robots.txt`, `sitemap.xml`, `/.well-known/security.txt`, and `vercel.json`.
-- **Interactive Dark Smoked Glass Mockups** — Zero-broken-image product previews built in React + SVG + CSS:
-  - Hero showcase switcher (`Dashboard` / `Action Plan` / `Floating Pill`) with interactive tour mode and live timecode
-  - Simulate safe RAM trim & HITL approval/rollback states directly in the browser
-  - `12-PC` LAN Fleet Monitor grid visualization
-- **Motion Choreography** — Lenis smooth scrolling synced to `gsap.ticker` and `ScrollTrigger`, masked headline reveals, word-by-word scroll-scrub manifesto, cursor-tracking `(02) Index` hover previews (`gsap.quickTo`), sticky stacking `(03) Featured` cards, and a dual-row infinite marquee.
-- **Responsive & Accessible** — Verified at desktop (`1440x900`) and mobile (`390x844`) with zero horizontal overflow and `prefers-reduced-motion` support.
+### Routes
+
+Routes are declared in [`src/App.tsx`](src/App.tsx). Unknown paths render the 404 page.
+
+| Path | Page | What it does |
+| --- | --- | --- |
+| `/` | Home | Dual-platform ecosystem showcase for Windows Desktop and Android Companion, with live release badges, Dark Smoked Glass mockups, and download CTAs. |
+| `/download` | Download | Windows NSIS `.exe` and MSI `.msi`, Android `arm64-v8a` and `universal` `.apk`, `SHA256SUMS.txt`, SmartScreen notes, system requirements, and QR pairing steps. Anchor: `/download#android`. |
+| `/security` | Trust Center | HITL, 2-layer PowerShell AST, Zero-Knowledge E2EE Cloud Relay, local encryption, and the 4-layer API gate. |
+| `/changelog` | Changelog | Bilingual release notes. The curated snapshot starts at **v1.5.1**, then v1.5.0 and earlier Windows builds. |
+| `/support` | Support | Searchable bilingual FAQ plus support and security contact channels. |
+| `/privacy` | Privacy | Local-first privacy policy covering Android companion permissions, Cloud Remote, and unified chat. |
+| `/terms` | Terms | Terms of service for Windows diagnostics, Android companion, Cloud Remote defaults, and HITL responsibility. |
+| `/account` | Account | Optional cloud account portal. Prerendered with `noindex, follow` and omitted from `sitemap.xml`. |
+| `*` | 404 | Not-found page, prerendered as `dist/404.html` with `noindex, follow`. |
+
+Primary header navigation is Overview, Download, Security, Changelog, and Support. Account is a header button on `sm+` viewports and a numbered item in the mobile drawer. Privacy and Terms are linked from the footer and the mobile drawer.
+
+### Dual-Platform Ecosystem Showcase
+
+The home and download surfaces treat AegisPC as one ecosystem:
+
+- **Windows Desktop:** NSIS setup (`.exe`) and MSI package (`.msi`) for Windows 10/11 x64.
+- **Android Companion:** recommended `arm64-v8a` APK and universal APK fallback.
+
+[`src/hooks/useLatestRelease.ts`](src/hooks/useLatestRelease.ts) reads `https://api.github.com/repos/Shiki-12/Aegis-pc/releases/latest` in a client `useEffect`. Results are cached in `sessionStorage` under `aegispc_latest_release_v4` for 30 minutes. If the GitHub API is unavailable, the hook stays on the static **v1.5.1** fallback:
+
+| Artifact | Fallback URL | Fallback size |
+| --- | --- | --- |
+| NSIS setup | [AegisPC_1.5.1_x64-setup.exe](https://github.com/Shiki-12/Aegis-pc/releases/download/v1.5.1/AegisPC_1.5.1_x64-setup.exe) | 5.75 MB |
+| MSI package | [AegisPC_1.5.1_x64_en-US.msi](https://github.com/Shiki-12/Aegis-pc/releases/download/v1.5.1/AegisPC_1.5.1_x64_en-US.msi) | 7.27 MB |
+| Android arm64-v8a | [AegisPC_Mobile_1.5.1_arm64-v8a.apk](https://github.com/Shiki-12/Aegis-pc/releases/download/v1.5.1/AegisPC_Mobile_1.5.1_arm64-v8a.apk) | 35.3 MB |
+| Android universal | [AegisPC_Mobile_1.5.1_universal.apk](https://github.com/Shiki-12/Aegis-pc/releases/download/v1.5.1/AegisPC_Mobile_1.5.1_universal.apk) | 79.1 MB |
+| Checksums | [SHA256SUMS.txt](https://github.com/Shiki-12/Aegis-pc/releases/download/v1.5.1/SHA256SUMS.txt) | — |
+
+The home showcase reel cycles six HTML/CSS/SVG mockups: Dashboard, AI Chat, Action Plan, Floating Pill, Android Companion, and Cloud Remote. [`public/media/`](public/media/README.md) is a reserved drop-in folder; the current components render the built-in mockups.
+
+### SSR-Safe Bilingual `EN | ID` Switcher
+
+The header’s top-right control is a segmented `EN | ID` switcher beside Account. It replaces the former static header download button. Download remains in the numbered nav, hero CTAs, footer, and the mobile drawer.
+
+[`src/contexts/LanguageContext.tsx`](src/contexts/LanguageContext.tsx) always initializes to `'en'` so prerender HTML and the first hydration pass match. After mount, it reads `localStorage` key `aegis_web_lang`, then sets `document.documentElement.lang`. Dictionaries live in [`src/i18n/en.ts`](src/i18n/en.ts) and [`src/i18n/id.ts`](src/i18n/id.ts).
+
+Parity is enforced by [`scripts/verify-i18n.mjs`](scripts/verify-i18n.mjs):
+
+```text
+EN keys: 1137
+ID keys: 1137
+missing: 0
+extra: 0
+empty: 0
+placeholders: 0
+```
+
+### Web Account Portal (`/account`)
+
+`/account` talks to `https://api.aegispc.web.id` by default. The browser stores the session JWT in `localStorage` key `aegis_web_jwt` after mount.
+
+Signed-out visitors can:
+
+- Continue with Google Sign-In when the API reports Google auth ready
+- Register or sign in with email, password, and a 6-digit OTP
+- Reset a password through the email OTP flow
+
+Signed-in visitors can:
+
+- Read the Managed AI quota meter from `GET /v1/account/me`
+- Inspect Connected Devices as `X / 3`, distinguishing Windows Desktop and Android Mobile, with Online / Standby / Offline plus Cloud Remote and Allow Control flags
+- Remove a device through `GET /v1/devices` with fallback to `GET /v1/account/devices` on 404 / 405 / 501
+- Download a Cloud Sync JSON backup (`aegis-sync-backup.json`) from the `/v1/account/me` snapshot
+- Permanently delete the cloud account with `DELETE /v1/account/me`
+
+### Static Prerendering & SEO Pipeline
+
+`npm run build` runs `tsc -b`, then [`scripts/generate-sitemap.mjs`](scripts/generate-sitemap.mjs), then `vite build`, then [`scripts/prerender.mjs`](scripts/prerender.mjs).
+
+1. **Sitemap.** `generate-sitemap.mjs` writes `public/sitemap.xml` with seven indexable URLs: `/`, `/download`, `/security`, `/changelog`, `/support`, `/privacy`, `/terms`. `/account` and 404 stay out of the sitemap.
+2. **Client build.** Vite emits hashed assets into `dist/`.
+3. **SSR bundle.** `prerender.mjs` builds `src/entry-server.tsx` into a temporary `.ssr-dist` bundle, renders each route with `StaticRouter` + `renderToString`, and injects title, description, robots, canonical, Open Graph, Twitter Card, and JSON-LD.
+4. **HTML output.** Prerender writes `/`, `/privacy`, `/terms`, `/security`, `/download`, `/changelog`, `/support`, `/account`, and `/404` (`dist/404.html`). English is the prerender language.
+
+Crawlers can read those HTML files without executing JavaScript. [`public/robots.txt`](public/robots.txt) allows `/` and points to `https://aegispc.web.id/sitemap.xml`. [`public/.well-known/security.txt`](public/.well-known/security.txt) publishes the RFC 9116 contact, policy, and preferred languages `en, id`. [`vercel.json`](vercel.json) enables `cleanUrls`, disables trailing slashes, and sets security headers plus long-cache rules for `/assets/*`.
 
 ---
 
 ## Tech Stack
 
-- **Framework:** React 19 + React Router 7 + TypeScript + Vite 6
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
-- **Smooth Scroll:** Lenis
-- **Motion:** GSAP 3 + ScrollTrigger
-- **Icons:** Lucide React
-- **Hosting & SEO:** Vercel (`cleanUrls`), build-time SSR prerendering (`scripts/prerender.mjs`)
+From [`package.json`](package.json) (`aegis-web@1.5.1`):
 
----
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Build & type-check:
-
-```bash
-npx tsc --noEmit
-npm run build
-npm run preview
-```
-
----
-
-## Replacing Mockups With Real Media
-
-Interactive UI mockups are used out of the box. To swap in real screenshots or recordings of AegisPC, drop your files into `public/media/` following [public/media/README.md](public/media/README.md):
-
-| Asset | Component |
+| Layer | Actual packages |
 | --- | --- |
-| `public/media/hero-showcase.mp4` | `src/components/ShowcaseReel.tsx` |
-| `public/media/dashboard-preview.png` | `src/components/AegisMockups.tsx` |
-| `public/media/floating-pill.png` | `src/components/AegisMockups.tsx` |
-| `public/media/hitl-action-plan.png` | `src/components/AegisMockups.tsx` |
-| `public/media/fleet-hub.png` | `src/components/AegisMockups.tsx` |
+| UI | React 19, React DOM 19, React Router 7 |
+| Language | TypeScript 5.7 |
+| Bundler | Vite 6, `@vitejs/plugin-react` |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` |
+| Motion | GSAP 3 + ScrollTrigger, Lenis |
+| Icons | Lucide React |
+| Hosting | Vercel, build-time SSR prerender |
 
----
-
-## Routes
-
-| Path | Description |
-| --- | --- |
-| `/` | Official landing page & interactive Dark Smoked Glass showcase |
-| `/download` | Windows NSIS/MSI and Android APK installers, SHA-256, SmartScreen, pairing steps |
-| `/security` | Trust Center: HITL, 2-layer PowerShell AST, E2EE Cloud Relay, 4-layer API gate |
-| `/changelog` | Bilingual release notes for v1.5.1 and earlier Windows builds |
-| `/support` | Searchable FAQ & direct support/security contact channels |
-| `/privacy` | Local-first Privacy Policy & Google API Limited Use disclosure |
-| `/terms` | Terms of Service (HITL responsibility, AI advisory disclaimer, Fleet Hub) |
-
-Update contact email, domain, and repository URLs in one place: [`src/config/site.ts`](src/config/site.ts).
+Local Vite dev server: port `5173`, `host: true` ([`vite.config.ts`](vite.config.ts)).
 
 ---
 
@@ -96,28 +131,117 @@ Update contact email, domain, and repository URLs in one place: [`src/config/sit
 
 ```text
 ├── public/
-│   ├── .well-known/security.txt  # RFC 9116 vulnerability disclosure file
-│   ├── media/                    # Drop-in folder for real screenshots / .mp4 reels
+│   ├── .well-known/security.txt
+│   ├── media/README.md
+│   ├── apple-touch-icon.png
+│   ├── favicon.png
+│   ├── logo.png
+│   ├── logo-banner.png
+│   ├── og-image.png
 │   ├── robots.txt
+│   ├── site.webmanifest
 │   └── sitemap.xml
 ├── scripts/
-│   ├── prerender.mjs             # Build-time SSR prerender for all routes
-│   ├── generate-sitemap.mjs      # sitemap.xml generator
-│   └── verify-i18n.mjs           # EN/ID dictionary parity check
+│   ├── generate-sitemap.mjs
+│   ├── prerender.mjs
+│   └── verify-i18n.mjs
 ├── src/
-│   ├── components/               # Header, Footer, DocLayout, SeoHead, Home sections
-│   ├── config/site.ts            # Central site & contact email configuration
-│   ├── data/                     # Content, SEO schemas, FAQ, fallback changelog
-│   ├── hooks/useLatestRelease.ts # SSR-safe live GitHub Releases hook
-│   ├── pages/                    # Home, Privacy, Terms, Security, Download, Changelog, Support, 404
-│   ├── App.tsx                   # Routes, Lenis scroll reset, global layout
-│   ├── entry-server.tsx          # StaticRouter SSR entry
-│   ├── index.css                 # Semantic design tokens & print styles
-│   └── main.tsx                  # hydrateRoot / createRoot client entry
+│   ├── components/
+│   │   ├── account/
+│   │   ├── AegisMockups.tsx
+│   │   ├── Header.tsx
+│   │   ├── LanguageSwitcher.tsx
+│   │   ├── SeoHead.tsx
+│   │   └── ...home sections
+│   ├── config/site.ts
+│   ├── contexts/
+│   │   ├── AccountContext.tsx
+│   │   └── LanguageContext.tsx
+│   ├── data/
+│   ├── hooks/useLatestRelease.ts
+│   ├── i18n/
+│   │   ├── en.ts
+│   │   ├── id.ts
+│   │   ├── index.ts
+│   │   └── types.ts
+│   ├── pages/
+│   │   ├── AccountPage.tsx
+│   │   ├── ChangelogPage.tsx
+│   │   ├── DownloadPage.tsx
+│   │   ├── HomePage.tsx
+│   │   ├── NotFoundPage.tsx
+│   │   ├── PrivacyPage.tsx
+│   │   ├── SecurityPage.tsx
+│   │   ├── SupportPage.tsx
+│   │   └── TermsPage.tsx
+│   ├── services/cloudApi.ts
+│   ├── App.tsx
+│   ├── entry-server.tsx
+│   ├── index.css
+│   └── main.tsx
 ├── index.html
+├── logo.png
+├── package.json
 ├── vercel.json
 └── vite.config.ts
 ```
+
+`src/main.tsx` hydrates prerendered markup with `hydrateRoot` when `#root` already has children; otherwise it mounts with `createRoot`.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `VITE_AEGIS_API_URL` | No | `https://api.aegispc.web.id` | Cloud API origin used by `/account`. Read in [`src/config/site.ts`](src/config/site.ts). |
+
+No other Vite environment variables are referenced by the production source. Google Sign-In uses the web client ID returned by the API auth-config response.
+
+Create a local `.env` only if you need to point the account portal at a different API origin:
+
+```bash
+VITE_AEGIS_API_URL=https://api.aegispc.web.id
+```
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+The dev server listens on [http://localhost:5173](http://localhost:5173).
+
+Verification and production build:
+
+```bash
+node scripts/verify-i18n.mjs
+npx tsc --noEmit
+npm run build
+npm run preview
+```
+
+`npm run verify:i18n` is the package-script alias for `node scripts/verify-i18n.mjs`. `npm run preview` serves the prerendered `dist/` output.
+
+---
+
+## Deployment
+
+Pushes to `main` on [Shiki-12/aegis-web](https://github.com/Shiki-12/aegis-web) trigger the Vercel production deploy for [https://aegispc.web.id](https://aegispc.web.id). The Vercel build runs `npm run build`, which type-checks, regenerates the sitemap, builds the client bundle, and prerenders every documented route.
+
+---
+
+## Related Repositories
+
+| Repository | Role |
+| --- | --- |
+| [Shiki-12/Aegis-pc](https://github.com/Shiki-12/Aegis-pc) | Windows desktop app, cloud service, and GitHub Releases for `.exe`, `.msi`, `.apk`, and `SHA256SUMS.txt`. |
+| [Shiki-12/aegis-mobile](https://github.com/Shiki-12/aegis-mobile) | Android companion source for the Flutter APK. |
+
+Release page for the current fallback: [AegisPC v1.5.1](https://github.com/Shiki-12/Aegis-pc/releases/tag/v1.5.1).
 
 ---
 
