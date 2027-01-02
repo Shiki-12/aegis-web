@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import gsap from 'gsap'
-import { CORE_MODULES, GITHUB_REPO_URL, type ModulePreviewId } from '../data/aegisContent'
+import { GITHUB_REPO_URL, type ModulePreviewId } from '../data/aegisContent'
+import { useLanguage } from '../contexts/LanguageContext'
 import { ModuleMiniPreview } from './AegisMockups'
 
 export function ModulesIndexSection() {
+  const { t } = useLanguage()
   const listRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const [hoveredId, setHoveredId] = useState<ModulePreviewId | null>(null)
@@ -38,15 +40,17 @@ export function ModulesIndexSection() {
       className="relative bg-[var(--bg)] py-[var(--section-pad)] text-[var(--ink)]"
     >
       <div className="editorial-container">
-        {/* Section Head */}
         <div className="grid grid-cols-1 items-end gap-6 border-b border-[var(--border)] pb-8 lg:grid-cols-12">
           <span className="font-mono-tech text-[11px] font-bold text-[var(--ink)] lg:col-span-3">
-            (02) Index
+            {t.modules.index}
           </span>
           <h2 className="reveal-heading heading-h2 lg:col-span-7">
             <span className="line-mask">
               <span className="reveal-line line-mask-inner">
-                Core modules<sup className="font-mono-tech ml-2 text-[14px] font-normal text-[var(--ink-muted)]">(07)</sup>
+                {t.modules.heading}
+                <sup className="font-mono-tech ml-2 text-[14px] font-normal text-[var(--ink-muted)]">
+                  ({String(t.modules.items.length).padStart(2, '0')})
+                </sup>
               </span>
             </span>
           </h2>
@@ -57,20 +61,18 @@ export function ModulesIndexSection() {
               rel="noreferrer"
               className="editorial-link inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[var(--ink)]"
             >
-              <span>Source tree</span>
+              <span>{t.modules.source}</span>
               <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
             </a>
           </div>
         </div>
 
-        {/* Interactive 7-Row Index with Cursor-Tracking Floating Preview */}
         <div
           ref={listRef}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoveredId(null)}
           className="relative"
         >
-          {/* Floating Cursor Preview Card (desktop only) */}
           <div
             ref={previewRef}
             className={`pointer-events-none absolute left-0 top-0 z-20 hidden aspect-[4/3] w-[340px] overflow-hidden transition-opacity duration-300 lg:block ${
@@ -82,14 +84,15 @@ export function ModulesIndexSection() {
           </div>
 
           <ul className="m-0 list-none p-0">
-            {CORE_MODULES.map((mod) => {
-              const isDimmed = hoveredId !== null && hoveredId !== mod.id
-              const isHovered = hoveredId === mod.id
+            {t.modules.items.map((mod, idx) => {
+              const previewId = mod.id as ModulePreviewId
+              const isDimmed = hoveredId !== null && hoveredId !== previewId
+              const isHovered = hoveredId === previewId
               return (
                 <li
                   key={mod.id}
-                  onMouseEnter={() => setHoveredId(mod.id)}
-                  onFocus={() => setHoveredId(mod.id)}
+                  onMouseEnter={() => setHoveredId(previewId)}
+                  onFocus={() => setHoveredId(previewId)}
                   onBlur={() => setHoveredId(null)}
                   className={`border-b border-[var(--border)] transition-opacity duration-300 ${
                     isDimmed ? 'opacity-35' : 'opacity-100'
@@ -102,7 +105,7 @@ export function ModulesIndexSection() {
                     }`}
                   >
                     <span className="font-mono-tech w-10 shrink-0 text-[12px] text-[var(--ink-muted)]">
-                      {mod.index}
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
 
                     <h3 className="flex-1 text-[clamp(26px,3.6vw,60px)] font-bold leading-[0.98] tracking-[-0.04em] text-[var(--ink)] transition-transform duration-300 ease-out group-hover:translate-x-3">
@@ -118,7 +121,7 @@ export function ModulesIndexSection() {
                     </span>
 
                     <span className="font-mono-tech text-[12px] text-[var(--ink-muted)] md:w-[6%] md:shrink-0">
-                      {mod.year}
+                      2027
                     </span>
 
                     <span

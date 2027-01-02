@@ -1,7 +1,7 @@
 {
   "name": "AegisPC",
   "short_name": "AegisPC",
-  "description": "Autonomous Windows Self-Healing & Performance Agent",
+  "description": "AegisPC v1.5.0 — Windows Desktop, Android Companion, and Zero-Knowledge E2EE Cloud Remote",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0b0a",

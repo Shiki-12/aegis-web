@@ -1,4 +1,6 @@
 import { useRef } from 'react'
+import { useLanguage } from '../../contexts/LanguageContext'
+import { fill } from '../../i18n'
 
 interface OtpCodeInputProps {
   value: string
@@ -7,6 +9,7 @@ interface OtpCodeInputProps {
 }
 
 export function OtpCodeInput({ value, onChange, disabled = false }: OtpCodeInputProps) {
+  const { t } = useLanguage()
   const refs = useRef<Array<HTMLInputElement | null>>([])
   const digits = Array.from({ length: 6 }, (_, i) => value[i] ?? '')
 
@@ -52,7 +55,7 @@ export function OtpCodeInput({ value, onChange, disabled = false }: OtpCodeInput
   }
 
   return (
-    <div className="grid grid-cols-6 gap-2 sm:gap-2.5" role="group" aria-label="6-digit verification code">
+    <div className="grid grid-cols-6 gap-2 sm:gap-2.5" role="group" aria-label={t.account.otpGroup}>
       {digits.map((digit, index) => (
         <input
           key={index}
@@ -68,7 +71,7 @@ export function OtpCodeInput({ value, onChange, disabled = false }: OtpCodeInput
           onChange={(e) => updateDigit(index, e.target.value)}
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={handlePaste}
-          aria-label={`Digit ${index + 1}`}
+          aria-label={fill(t.account.otpDigit, { n: index + 1 })}
           className="h-14 w-full border border-[var(--border)] bg-[var(--bg)] text-center font-mono text-2xl font-bold tabular-nums text-[var(--ink)] transition focus:border-[var(--ink)] focus:outline-none disabled:opacity-50"
         />
       ))}

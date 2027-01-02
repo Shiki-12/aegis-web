@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, Laptop, Lock, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import { useLanguage } from '../../contexts/LanguageContext'
+import { fill } from '../../i18n'
 import {
   CloudApiError,
   forgotPassword,
@@ -24,6 +26,7 @@ interface AuthPanelProps {
 }
 
 export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanelProps) {
+  const { t } = useLanguage()
   const [mode, setMode] = useState<AuthMode>('signin')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -54,21 +57,18 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
       if (err.status === 429 && err.retryAfterSec) {
         setCooldown(err.retryAfterSec)
       }
-      if (
-        err.errorCode === 'EMAIL_NOT_VERIFIED' ||
-        err.errorCode === 'ACCOUNT_NOT_VERIFIED'
-      ) {
+      if (err.errorCode === 'EMAIL_NOT_VERIFIED' || err.errorCode === 'ACCOUNT_NOT_VERIFIED') {
         setMode('verify')
         setOtp('')
         setError(null)
-        setNotice('Please verify your email address with the 6-digit code sent to your inbox.')
+        setNotice(t.account.verifyNotice)
         setCooldown((c) => (c > 0 ? c : 60))
         return
       }
       setError(err.message)
       return
     }
-    setError('Something went wrong. Please try again.')
+    setError(t.account.genericError)
   }
 
   const handleGoogleCredential = async (credential: string) => {
@@ -105,7 +105,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
     setError(null)
     setNotice(null)
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.')
+      setError(t.account.passwordShort)
       return
     }
     setLoading(true)
@@ -132,7 +132,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
     setError(null)
     setNotice(null)
     if (otp.length !== 6) {
-      setError('Please enter all 6 digits of your verification code.')
+      setError(t.account.otpShort)
       return
     }
     setLoading(true)
@@ -185,11 +185,11 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
     setError(null)
     setNotice(null)
     if (otp.length !== 6) {
-      setError('Please enter all 6 digits of the reset code.')
+      setError(t.account.resetOtpShort)
       return
     }
     if (newPassword.length < 8) {
-      setError('New password must be at least 8 characters long.')
+      setError(t.account.newPasswordShort)
       return
     }
     setLoading(true)
@@ -217,19 +217,19 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
 
   return (
     <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-      {/* Left: Editorial Info Slate */}
       <div className="space-y-8 lg:col-span-6">
         <div>
           <span className="mb-4 inline-flex items-center gap-2 font-mono-tech text-[11px] text-[var(--ink-muted)]">
             <span className="tally-dot" aria-hidden="true" />
-            <span>Optional Cloud Account</span>
+            <span>{t.account.optional}</span>
           </span>
           <h1 className="text-[clamp(36px,4.8vw,68px)] font-bold leading-[0.96] tracking-[-0.045em] text-[var(--ink)]">
-            One account, <span className="font-editorial-serif font-normal tracking-[-0.01em]">every</span> PC synced.
+            {t.account.heroBefore}
+            <span className="font-editorial-serif font-normal tracking-[-0.01em]">{t.account.heroAccent}</span>
+            {t.account.heroAfter}
           </h1>
           <p className="mt-5 max-w-[48ch] text-[16px] leading-[1.65] text-[var(--ink-muted)]">
-            AegisPC desktop always works with Zero Login Wall ({guestLimit} req/day Guest). Sign in optionally to
-            unlock higher daily AI quota, manage connected Windows PCs, and back up your preferences.
+            {fill(t.account.heroLead, { guest: guestLimit })}
           </p>
         </div>
 
@@ -237,18 +237,18 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
           {[
             {
               icon: Sparkles,
-              title: `${verifiedLimit} daily Managed AI requests`,
-              desc: '9x higher daily quota than Guest mode with automatic UTC daily reset.',
+              title: fill(t.account.perkQuota, { limit: verifiedLimit }),
+              desc: t.account.perkQuotaDesc,
             },
             {
               icon: Laptop,
-              title: 'Connected Devices control',
-              desc: 'See every Windows machine linked to your account and revoke sessions from any browser or phone.',
+              title: t.account.perkDevices,
+              desc: t.account.perkDevicesDesc,
             },
             {
               icon: ShieldCheck,
-              title: 'Zero secret sync guarantee',
-              desc: 'BYOK API keys, local PINs, passwords, and personal files never leave your PC.',
+              title: t.account.perkSecret,
+              desc: t.account.perkSecretDesc,
             },
           ].map((item) => (
             <div key={item.title} className="flex items-start gap-4 border-b border-[var(--border)] py-5">
@@ -264,15 +264,13 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
         <div className="flex flex-wrap items-center gap-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <Lock className="h-3 w-3" strokeWidth={1.5} />
-            100% FREE &amp; OPTIONAL
+            {t.account.freeOptional}
           </span>
-          <span>MODEL: {config?.defaultModel ?? 'MANAGED AI'}</span>
+          <span>{fill(t.account.model, { model: config?.defaultModel ?? 'MANAGED AI' })}</span>
         </div>
       </div>
 
-      {/* Right: Auth Card */}
       <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 lg:col-span-6 lg:max-w-[520px] lg:justify-self-end lg:w-full">
-        {/* Notices & Errors */}
         {notice && (
           <div className="mb-5 border border-[#10b981]/35 bg-[#10b981]/10 px-4 py-3 text-[13px] leading-relaxed text-[#edeae3]">
             {notice}
@@ -282,15 +280,15 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
           <div className="mb-5 border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-4 py-3 text-[13px] leading-relaxed text-[#edeae3]">
             {error}
             {cooldown > 0 && (
-              <span className="ml-1 font-mono text-xs text-[var(--ink-muted)]">(retry in {cooldown}s)</span>
+              <span className="ml-1 font-mono text-xs text-[var(--ink-muted)]">
+                {fill(t.account.retryIn, { sec: cooldown })}
+              </span>
             )}
           </div>
         )}
 
-        {/* Primary Auth View (Sign In / Create Account) */}
         {(mode === 'signin' || mode === 'signup') && (
           <>
-            {/* Google Sign-In (only when valid clientId is returned by /v1/auth/config) */}
             {showGoogleButton && config?.googleWebClientId && (
               <div className="mb-6">
                 <GoogleSignInButton
@@ -300,15 +298,12 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                 />
                 <div className="my-5 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[var(--border)]" />
-                  <span className="font-mono-tech text-[9px] text-[var(--ink-muted)]">
-                    OR CONTINUE WITH EMAIL
-                  </span>
+                  <span className="font-mono-tech text-[9px] text-[var(--ink-muted)]">{t.account.orEmail}</span>
                   <span className="h-px flex-1 bg-[var(--border)]" />
                 </div>
               </div>
             )}
 
-            {/* Segmented Switch */}
             <div className="mb-6 grid grid-cols-2 border border-[var(--border)] bg-[var(--bg)] p-1">
               <button
                 type="button"
@@ -322,7 +317,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                Sign In
+                {t.account.signIn}
               </button>
               <button
                 type="button"
@@ -336,7 +331,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                Create Account
+                {t.account.createAccount}
               </button>
             </div>
 
@@ -344,7 +339,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div>
                   <label htmlFor="signin-email" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                    Email Address
+                    {t.account.email}
                   </label>
                   <input
                     id="signin-email"
@@ -361,7 +356,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <label htmlFor="signin-password" className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                      Password
+                      {t.account.password}
                     </label>
                     <button
                       type="button"
@@ -372,7 +367,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                       }}
                       className="font-mono-tech text-[10px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     >
-                      Forgot password?
+                      {t.account.forgot}
                     </button>
                   </div>
                   <div className="relative">
@@ -389,7 +384,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t.account.hidePassword : t.account.showPassword}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
@@ -401,10 +396,10 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                   {loading ? (
                     <>
                       <RefreshCw className="h-4 w-4 animate-spin" strokeWidth={1.5} />
-                      <span>Signing in…</span>
+                      <span>{t.account.signingIn}</span>
                     </>
                   ) : (
-                    <span>Sign In</span>
+                    <span>{t.account.signIn}</span>
                   )}
                 </button>
               </form>
@@ -412,7 +407,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div>
                   <label htmlFor="signup-name" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                    Full Name
+                    {t.account.fullName}
                   </label>
                   <input
                     id="signup-name"
@@ -428,7 +423,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
 
                 <div>
                   <label htmlFor="signup-email" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                    Email Address
+                    {t.account.email}
                   </label>
                   <input
                     id="signup-email"
@@ -444,7 +439,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
 
                 <div>
                   <label htmlFor="signup-password" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                    Password (min. 8 characters)
+                    {t.account.passwordMin}
                   </label>
                   <div className="relative">
                     <input
@@ -455,13 +450,13 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                       autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 8 characters"
+                      placeholder={t.account.passwordHint}
                       className="w-full border border-[var(--border)] bg-[var(--bg)] px-4 py-3 pr-11 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:border-[var(--ink)] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t.account.hidePassword : t.account.showPassword}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
@@ -473,10 +468,10 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                   {loading ? (
                     <>
                       <RefreshCw className="h-4 w-4 animate-spin" strokeWidth={1.5} />
-                      <span>Sending code…</span>
+                      <span>{t.account.sendingCode}</span>
                     </>
                   ) : (
-                    <span>Create Account &amp; Send 6-Digit Code</span>
+                    <span>{t.account.createSend}</span>
                   )}
                 </button>
               </form>
@@ -484,7 +479,6 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
           </>
         )}
 
-        {/* Verify Email (6-Digit OTP) */}
         {mode === 'verify' && (
           <form onSubmit={handleVerifyOtp} className="space-y-5">
             <button
@@ -495,37 +489,36 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
               }}
               className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> Back to Sign In
+              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> {t.account.backSignIn}
             </button>
 
             <div>
-              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">Verify your email</h2>
+              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">{t.account.verifyTitle}</h2>
               <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">
-                Enter the 6-digit code sent to <strong className="text-[var(--ink)]">{email}</strong>.
+                {fill(t.account.verifyLead, { email })}
               </p>
             </div>
 
             <OtpCodeInput value={otp} onChange={setOtp} disabled={loading} />
 
             <button type="submit" disabled={loading || otp.length !== 6} className="btn-editorial w-full min-h-[48px] disabled:opacity-50">
-              {loading ? 'Verifying…' : 'Verify & Sign In'}
+              {loading ? t.account.verifying : t.account.verifyCta}
             </button>
 
             <div className="flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-              <span>Didn&apos;t receive it?</span>
+              <span>{t.account.noCode}</span>
               <button
                 type="button"
                 disabled={cooldown > 0 || loading}
                 onClick={() => handleResend('verify_email')}
                 className="text-[var(--ink)] transition hover:text-[var(--accent)] disabled:opacity-45"
               >
-                {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
+                {cooldown > 0 ? fill(t.account.resendIn, { sec: cooldown }) : t.account.resend}
               </button>
             </div>
           </form>
         )}
 
-        {/* Forgot Password Step 1 */}
         {mode === 'forgot-email' && (
           <form onSubmit={handleForgotEmail} className="space-y-5">
             <button
@@ -536,19 +529,17 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
               }}
               className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> Back to Sign In
+              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> {t.account.backSignIn}
             </button>
 
             <div>
-              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">Reset password</h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">
-                We&apos;ll send a 6-digit OTP reset code to your verified email address.
-              </p>
+              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">{t.account.resetTitle}</h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">{t.account.resetLead}</p>
             </div>
 
             <div>
               <label htmlFor="forgot-email" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                Email Address
+                {t.account.email}
               </label>
               <input
                 id="forgot-email"
@@ -562,12 +553,11 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
             </div>
 
             <button type="submit" disabled={loading} className="btn-editorial w-full min-h-[48px]">
-              {loading ? 'Sending reset code…' : 'Send 6-Digit Reset Code'}
+              {loading ? t.account.sendingReset : t.account.sendReset}
             </button>
           </form>
         )}
 
-        {/* Forgot Password Step 2 */}
         {mode === 'forgot-reset' && (
           <form onSubmit={handleForgotReset} className="space-y-5">
             <button
@@ -578,13 +568,13 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
               }}
               className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> Change email
+              <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> {t.account.changeEmail}
             </button>
 
             <div>
-              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">Set a new password</h2>
+              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">{t.account.newPasswordTitle}</h2>
               <p className="mt-1.5 text-[14px] text-[var(--ink-muted)]">
-                Enter the 6-digit code sent to <strong className="text-[var(--ink)]">{email}</strong>.
+                {fill(t.account.newPasswordLead, { email })}
               </p>
             </div>
 
@@ -592,7 +582,7 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
 
             <div>
               <label htmlFor="reset-new-password" className="mb-1.5 block font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                New Password (min. 8 characters)
+                {t.account.newPassword}
               </label>
               <input
                 id="reset-new-password"
@@ -601,24 +591,24 @@ export function AuthPanel({ config, onAuthenticated, externalNotice }: AuthPanel
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 8 characters"
+                placeholder={t.account.passwordHint}
                 className="w-full border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[15px] text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
               />
             </div>
 
             <button type="submit" disabled={loading || otp.length !== 6} className="btn-editorial w-full min-h-[48px] disabled:opacity-50">
-              {loading ? 'Updating password…' : 'Update Password'}
+              {loading ? t.account.updatingPassword : t.account.updatePassword}
             </button>
 
             <div className="flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-              <span>Need a new code?</span>
+              <span>{t.account.needNewCode}</span>
               <button
                 type="button"
                 disabled={cooldown > 0 || loading}
                 onClick={() => handleResend('reset_password')}
                 className="text-[var(--ink)] hover:text-[var(--accent)] disabled:opacity-45"
               >
-                {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
+                {cooldown > 0 ? fill(t.account.resendIn, { sec: cooldown }) : t.account.resend}
               </button>
             </div>
           </form>

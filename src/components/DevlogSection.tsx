@@ -1,23 +1,28 @@
 import { ArrowRight } from 'lucide-react'
-import { DEVLOG_ENTRIES, GITHUB_RELEASES_URL } from '../data/aegisContent'
+import { GITHUB_RELEASES_URL } from '../data/aegisContent'
+import { useLanguage } from '../contexts/LanguageContext'
 import { DevlogVisual } from './AegisMockups'
+import type { DevlogEntry } from '../data/aegisContent'
 
 export function DevlogSection() {
+  const { t } = useLanguage()
+
   return (
     <section
       id="devlog"
       className="bg-[var(--paper)] py-[var(--section-pad)] text-[var(--ink-on-paper)]"
     >
       <div className="editorial-container">
-        {/* Section Head */}
         <div className="grid grid-cols-1 items-end gap-6 border-b border-[var(--border-light)] pb-8 lg:grid-cols-12">
           <span className="font-mono-tech text-[11px] font-bold text-[var(--ink-on-paper)] lg:col-span-3">
-            (06) Devlog
+            {t.devlog.index}
           </span>
           <h2 className="reveal-heading heading-h2 lg:col-span-7">
             <span className="line-mask">
               <span className="reveal-line line-mask-inner">
-                Notes from <span className="font-editorial-serif font-normal">the</span> build.
+                {t.devlog.headingBefore}
+                <span className="font-editorial-serif font-normal">{t.devlog.headingAccent}</span>
+                {t.devlog.headingAfter}
               </span>
             </span>
           </h2>
@@ -28,15 +33,14 @@ export function DevlogSection() {
               rel="noreferrer"
               className="editorial-link inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[var(--ink-on-paper)]"
             >
-              <span>All releases</span>
+              <span>{t.devlog.allReleases}</span>
               <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
             </a>
           </div>
         </div>
 
-        {/* 3-Column Editorial Journal Grid */}
         <ul className="m-0 mt-12 grid list-none grid-cols-1 gap-x-6 gap-y-12 p-0 md:grid-cols-3">
-          {DEVLOG_ENTRIES.map((entry) => (
+          {t.devlog.items.map((entry) => (
             <li key={entry.title} className="devlog-item">
               <a
                 href={GITHUB_RELEASES_URL}
@@ -45,7 +49,7 @@ export function DevlogSection() {
                 className="group flex h-full flex-col gap-4"
               >
                 <div className="overflow-hidden transition-transform duration-500 ease-out group-hover:scale-[1.015]">
-                  <DevlogVisual id={entry.visualId} />
+                  <DevlogVisual id={entry.visualId as DevlogEntry['visualId']} />
                 </div>
 
                 <div className="flex items-center justify-between gap-4 border-t border-[var(--border-light)] pt-3 font-mono-tech text-[11px] text-[var(--ink-muted-light)]">

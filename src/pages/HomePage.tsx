@@ -168,7 +168,7 @@ export function HomePage({ release, onScrollToId }: HomePageProps) {
   return (
     <div ref={rootRef}>
       <HeroSection release={release} onPreviewClick={() => onScrollToId('#showcase')} />
-      <ShowcaseReel />
+      <ShowcaseReel release={release} />
       <OverviewSection />
       <ModulesIndexSection />
       <FeaturedScenariosSection />

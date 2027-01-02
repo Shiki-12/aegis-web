@@ -9,8 +9,8 @@ export const API_BASE_URL =
 
 export const SITE_CONFIG = {
   name: 'AegisPC',
-  version: 'v1.0.0',
-  tagline: 'Autonomous Windows Self-Healing & Performance Agent',
+  version: 'v1.5.0',
+  tagline: 'Windows Desktop + Android Companion + Zero-Knowledge E2EE Cloud Remote',
   url: 'https://aegispc.web.id',
   apiUrl: API_BASE_URL,
   repoUrl: 'https://github.com/shiki-12/aegis-pc',
@@ -19,15 +19,13 @@ export const SITE_CONFIG = {
   securityAdvisoriesUrl: 'https://github.com/shiki-12/aegis-pc/security/advisories/new',
   ogImage: 'https://aegispc.web.id/og-image.png',
 
-  // Update this single constant (SITE_CONTACT_EMAIL above) to change all contact emails.
   contactEmail: SITE_CONTACT_EMAIL,
   privacyEmail: SITE_CONTACT_EMAIL,
   securityEmail: SITE_CONTACT_EMAIL,
 
-  // Legal document metadata
-  effectiveDate: 'December 30, 2026',
-  effectiveDateIso: '2026-12-30',
-  docVersion: '1.0',
+  effectiveDate: 'January 2, 2027',
+  effectiveDateIso: '2027-01-02',
+  docVersion: '1.5',
   governingLaw: 'Republic of Indonesia',
 } as const
 

@@ -8,9 +8,12 @@ import {
   LogOut,
   RefreshCw,
   ShieldAlert,
+  Smartphone,
   Trash2,
 } from 'lucide-react'
 import { API_BASE_URL } from '../../config/site'
+import { useLanguage } from '../../contexts/LanguageContext'
+import { fill } from '../../i18n'
 import {
   CloudApiError,
   deleteAccount,
@@ -34,19 +37,17 @@ interface AccountDashboardProps {
   onRefreshUser: () => Promise<void>
 }
 
-function formatDateTime(iso: string | null) {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return iso
+function isAndroidDevice(dev: ConnectedDevice) {
+  return /android|mobile/i.test(`${dev.deviceType ?? ''} ${dev.platform ?? ''} ${dev.name}`)
+}
+
+function liveStatus(dev: ConnectedDevice): 'online' | 'standby' | 'offline' {
+  if (dev.isOnline) return 'online'
+  if (dev.lastSeenAt) {
+    const age = Date.now() - new Date(dev.lastSeenAt).getTime()
+    if (Number.isFinite(age) && age >= 0 && age < 10 * 60 * 1000) return 'standby'
   }
+  return 'offline'
 }
 
 export function AccountDashboard({
@@ -57,8 +58,10 @@ export function AccountDashboard({
   onAccountDeleted,
   onRefreshUser,
 }: AccountDashboardProps) {
+  const { t, lang } = useLanguage()
   const [quota, setQuota] = useState<AiQuotaResponse | null>(null)
   const [devices, setDevices] = useState<ConnectedDevice[]>([])
+  const [maxDevices, setMaxDevices] = useState(3)
   const [sync, setSync] = useState<CloudSyncSnapshot | null>(null)
 
   const [loading, setLoading] = useState(true)
@@ -72,26 +75,42 @@ export function AccountDashboard({
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [deleting, setDeleting] = useState(false)
 
+  const formatDateTime = (iso: string | null) => {
+    if (!iso) return '—'
+    try {
+      return new Date(iso).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    } catch {
+      return iso
+    }
+  }
+
   const loadAll = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
       const [q, d, s] = await Promise.all([
         getAiQuota(token).catch(() => null),
-        getConnectedDevices(token).catch(() => []),
+        getConnectedDevices(token).catch(() => ({ devices: [] as ConnectedDevice[], maxDevices: 3 })),
         getCloudSyncSnapshot(token).catch(() => null),
       ])
       if (q) setQuota(q)
-      setDevices(d)
+      setDevices(d.devices)
+      setMaxDevices(d.maxDevices || 3)
       if (s) setSync(s)
       await onRefreshUser().catch(() => {})
     } catch (err) {
       if (err instanceof CloudApiError) setError(err.message)
-      else setError('Failed to refresh account data.')
+      else setError(t.account.refreshFail)
     } finally {
       setLoading(false)
     }
-  }, [token, onRefreshUser])
+  }, [token, onRefreshUser, t.account.refreshFail])
 
   useEffect(() => {
     void loadAll()
@@ -105,7 +124,7 @@ export function AccountDashboard({
       setDevices((prev) => prev.filter((d) => d.id !== deviceId))
       setConfirmRemoveId(null)
     } catch (err) {
-      setError(err instanceof CloudApiError ? err.message : 'Unable to remove device.')
+      setError(err instanceof CloudApiError ? err.message : t.account.removeFail)
     } finally {
       setRemovingId(null)
     }
@@ -142,7 +161,7 @@ export function AccountDashboard({
       await deleteAccount(token)
       onAccountDeleted()
     } catch (err) {
-      setError(err instanceof CloudApiError ? err.message : 'Unable to delete account.')
+      setError(err instanceof CloudApiError ? err.message : t.account.deleteFail)
       setDeleting(false)
     }
   }
@@ -163,7 +182,6 @@ export function AccountDashboard({
 
   return (
     <div className="space-y-10">
-      {/* Top Identity Bar */}
       <div className="flex flex-col justify-between gap-6 border border-[var(--border)] bg-[var(--surface)] p-6 sm:flex-row sm:items-center sm:p-7">
         <div className="flex items-center gap-4">
           {user.avatarUrl ? (
@@ -184,7 +202,7 @@ export function AccountDashboard({
             <p className="truncate font-mono text-[12px] text-[var(--ink-muted)]">{user.email}</p>
             <div className="mt-2 flex flex-wrap gap-2 font-mono-tech text-[9px]">
               <span className="border border-[#10b981]/40 bg-[#10b981]/10 px-2 py-0.5 text-[#10b981]">
-                VERIFIED ACCOUNT
+                {t.account.verifiedBadge}
               </span>
               <span className="border border-[var(--border)] px-2 py-0.5 text-[var(--ink)]">
                 {user.providers.join(' + ')}
@@ -201,11 +219,11 @@ export function AccountDashboard({
             className="btn-editorial-ghost min-h-[38px] px-4"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-            <span>Refresh</span>
+            <span>{t.account.refresh}</span>
           </button>
           <button type="button" onClick={onSignOut} className="btn-editorial-ghost min-h-[38px] px-4">
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Sign Out</span>
+            <span>{t.account.signOut}</span>
           </button>
         </div>
       </div>
@@ -216,14 +234,11 @@ export function AccountDashboard({
         </div>
       )}
 
-      {/* (01) AI Quota & Gateway Status */}
       <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
-          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">
-            (01) AI Quota &amp; Gateway Status
-          </h2>
+          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">{t.account.quotaTitle}</h2>
           <span className="font-mono-tech text-[10px] text-[#10b981]">
-            {config?.managedAiReady !== false ? '● GATEWAY ONLINE' : '● MAINTENANCE'}
+            {config?.managedAiReady !== false ? t.account.gatewayOnline : t.account.maintenance}
           </span>
         </div>
 
@@ -235,7 +250,7 @@ export function AccountDashboard({
                 <span className="text-[0.55em] font-normal text-[var(--ink-muted)]"> / {dailyLimit}</span>
               </div>
               <span className="font-mono-tech text-[11px] text-[#10b981]">
-                {remainingToday} LEFT TODAY
+                {fill(t.account.leftToday, { count: remainingToday })}
               </span>
             </div>
 
@@ -250,16 +265,17 @@ export function AccountDashboard({
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-              <span>DAILY RESET: 00:00 UTC {quota?.resetsAt ? `(${formatDateTime(quota.resetsAt)})` : ''}</span>
-              <span>MODEL: {activeModel}</span>
+              <span>
+                {fill(t.account.dailyReset, {
+                  when: quota?.resetsAt ? `(${formatDateTime(quota.resetsAt)})` : '',
+                })}
+              </span>
+              <span>{fill(t.account.modelLine, { model: activeModel })}</span>
             </div>
           </div>
 
           <div className="flex flex-col justify-between gap-4 border-t border-[var(--border)] pt-5 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
-            <p className="text-[13px] leading-relaxed text-[var(--ink-muted)]">
-              Sign in with this same account inside <strong className="text-[var(--ink)]">AegisPC Desktop → Settings → Account</strong>{' '}
-              to apply your {dailyLimit} req/day quota automatically.
-            </p>
+            <p className="text-[13px] leading-relaxed text-[var(--ink-muted)]">{t.account.desktopHint}</p>
             <button
               type="button"
               onClick={handleCopyEndpoint}
@@ -268,12 +284,12 @@ export function AccountDashboard({
               {copiedEndpoint ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-[#10b981]" strokeWidth={1.75} />
-                  <span>Copied Endpoint Info</span>
+                  <span>{t.account.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Copy Endpoint Info</span>
+                  <span>{t.account.copy}</span>
                 </>
               )}
             </button>
@@ -281,13 +297,12 @@ export function AccountDashboard({
         </div>
       </section>
 
-      {/* (02) Connected Devices */}
       <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
           <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">
-            (02) Connected Devices ({devices.length})
+            {fill(t.account.devicesTitle, { used: devices.length, max: maxDevices })}
           </h2>
-          <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">DESKTOP SESSIONS</span>
+          <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">{t.account.slots}</span>
         </div>
 
         {devices.length === 0 ? (
@@ -295,15 +310,13 @@ export function AccountDashboard({
             <div className="flex items-center gap-3.5">
               <Laptop className="h-5 w-5 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.5} />
               <div>
-                <p className="text-[14px] font-medium text-[var(--ink)]">No Windows desktop PCs connected yet.</p>
-                <p className="text-[13px] text-[var(--ink-muted)]">
-                  Install AegisPC v1.0.0 and sign in from Settings to link your first machine.
-                </p>
+                <p className="text-[14px] font-medium text-[var(--ink)]">{t.account.noDevices}</p>
+                <p className="text-[13px] text-[var(--ink-muted)]">{t.account.noDevicesHint}</p>
               </div>
             </div>
             <Link to="/download" className="btn-editorial btn-editorial-sm shrink-0">
               <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Download AegisPC</span>
+              <span>{t.account.downloadApp}</span>
             </Link>
           </div>
         ) : (
@@ -311,19 +324,33 @@ export function AccountDashboard({
             {devices.map((dev) => {
               const isConfirming = confirmRemoveId === dev.id
               const isRemoving = removingId === dev.id
+              const android = isAndroidDevice(dev)
+              const status = liveStatus(dev)
+              const statusLabel =
+                status === 'online' ? t.account.online : status === 'standby' ? t.account.standby : t.account.offline
+              const statusColor =
+                status === 'online' ? 'text-[#10b981]' : status === 'standby' ? 'text-[#f59e0b]' : 'text-[var(--ink-muted)]'
               return (
                 <div
                   key={dev.id}
                   className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:px-5"
                 >
                   <div className="flex items-start gap-3.5">
-                    <Laptop className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" strokeWidth={1.5} />
+                    {android ? (
+                      <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" strokeWidth={1.5} />
+                    ) : (
+                      <Laptop className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" strokeWidth={1.5} />
+                    )}
                     <div>
                       <div className="text-[15px] font-semibold text-[var(--ink)]">{dev.name}</div>
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-                        <span>{dev.osVersion ?? 'Windows x64'}</span>
+                        <span>{android ? t.account.androidMobile : t.account.windowsDesktop}</span>
+                        <span className={statusColor}>{statusLabel}</span>
+                        <span>{dev.cloudRemoteEnabled ? t.account.cloudRemoteOn : t.account.cloudRemoteOff}</span>
+                        <span>{dev.allowRemoteControl ? t.account.controlOn : t.account.controlOff}</span>
+                        <span>{dev.osVersion ?? (android ? 'Android' : 'Windows x64')}</span>
                         {dev.appVersion && <span>AEGIS {dev.appVersion}</span>}
-                        <span>LAST SEEN: {formatDateTime(dev.lastSeenAt)}</span>
+                        <span>{fill(t.account.lastSeen, { when: formatDateTime(dev.lastSeenAt) })}</span>
                         <span>ID: {dev.id.slice(0, 8)}</span>
                       </div>
                     </div>
@@ -338,14 +365,14 @@ export function AccountDashboard({
                           onClick={() => void handleRemoveDevice(dev.id)}
                           className="rounded-full bg-[var(--accent)] px-3.5 py-1.5 font-mono-tech text-[10px] font-semibold text-[#0b0b0a] disabled:opacity-50"
                         >
-                          {isRemoving ? 'Removing…' : 'Confirm Remove'}
+                          {isRemoving ? t.account.removing : t.account.confirmRemove}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmRemoveId(null)}
                           className="btn-editorial-ghost min-h-[30px] px-3 text-[10px]"
                         >
-                          Cancel
+                          {t.account.cancel}
                         </button>
                       </>
                     ) : (
@@ -354,7 +381,7 @@ export function AccountDashboard({
                         onClick={() => setConfirmRemoveId(dev.id)}
                         className="btn-editorial-ghost min-h-[32px] px-3 text-[10px] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       >
-                        Remove Device
+                        {t.account.remove}
                       </button>
                     )}
                   </div>
@@ -365,21 +392,18 @@ export function AccountDashboard({
         )}
       </section>
 
-      {/* (03) Cloud Sync & Preferences Backup */}
       <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
-          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">
-            (03) Cloud Sync &amp; Preferences Backup
-          </h2>
+          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">{t.account.syncTitle}</h2>
           <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
-            REVISION #{sync?.revision ?? 0}
+            {fill(t.account.revision, { n: sync?.revision ?? 0 })}
           </span>
         </div>
 
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
           <div className="space-y-3">
             <p className="text-[14px] text-[var(--ink-muted)]">
-              Last synced:{' '}
+              {t.account.lastSynced}{' '}
               <strong className="font-mono text-[12px] text-[var(--ink)]">
                 {formatDateTime(sync?.updatedAt ?? null)}
               </strong>
@@ -396,61 +420,51 @@ export function AccountDashboard({
                 ))}
               </div>
             ) : (
-              <p className="text-[13px] text-[var(--ink-muted)]">
-                No synced preferences uploaded yet. Changes made in AegisPC Desktop (theme, language, Floating Pill,
-                watchlist) sync automatically — secrets &amp; BYOK keys are never synced.
-              </p>
+              <p className="text-[13px] text-[var(--ink-muted)]">{t.account.noPrefs}</p>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleDownloadBackup}
-            className="btn-editorial-ghost shrink-0"
-          >
+          <button type="button" onClick={handleDownloadBackup} className="btn-editorial-ghost shrink-0">
             <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Download JSON Backup</span>
+            <span>{t.account.downloadBackup}</span>
           </button>
         </div>
       </section>
 
-      {/* (04) Plans & API Quota (Roadmap) */}
       <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
-          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">
-            (04) Plans &amp; API Quota
-          </h2>
-          <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">TRANSPARENT ROADMAP</span>
+          <h2 className="font-mono-tech text-[11px] font-bold text-[var(--ink)]">{t.account.plansTitle}</h2>
+          <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">{t.account.roadmap}</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              name: 'Guest',
-              quota: `${config?.guestDailyLimit ?? 5} req/day`,
-              desc: 'Zero Login Wall. Works immediately out of the box.',
+              name: t.account.guestPlan,
+              quota: fill(t.account.guestQuota, { n: config?.guestDailyLimit ?? 5 }),
+              desc: t.account.guestDesc,
               badge: null,
               active: false,
             },
             {
-              name: 'Verified Free',
-              quota: `${config?.verifiedDailyLimit ?? 45} req/day`,
-              desc: 'Google or Email OTP sign-in, device registry, and sync.',
-              badge: 'ACTIVE PLAN',
+              name: t.account.verifiedPlan,
+              quota: fill(t.account.guestQuota, { n: config?.verifiedDailyLimit ?? 45 }),
+              desc: t.account.verifiedDesc,
+              badge: t.account.activePlan,
               active: true,
             },
             {
-              name: 'Custom BYOK',
-              quota: 'Unlimited',
-              desc: 'Use your own API key directly in Desktop Settings (DPAPI encrypted).',
-              badge: 'DESKTOP',
+              name: t.account.byokPlan,
+              quota: t.account.unlimited,
+              desc: t.account.byokDesc,
+              badge: t.account.desktopBadge,
               active: false,
             },
             {
-              name: 'Pro / API Credits',
-              quota: 'Coming Soon',
-              desc: 'Extra Managed AI quota & priority models for power users.',
-              badge: 'ROADMAP',
+              name: t.account.proPlan,
+              quota: t.account.comingSoon,
+              desc: t.account.proDesc,
+              badge: t.account.roadmapBadge,
               active: false,
             },
           ].map((tier) => (
@@ -487,17 +501,13 @@ export function AccountDashboard({
         </div>
       </section>
 
-      {/* (05) Danger Zone */}
       <section className="border border-[var(--accent)]/35 bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-4 flex items-center gap-2 font-mono-tech text-[11px] font-bold text-[var(--accent)]">
           <ShieldAlert className="h-4 w-4" strokeWidth={1.5} />
-          <span>(05) Danger Zone</span>
+          <span>{t.account.danger}</span>
         </div>
 
-        <p className="max-w-[60ch] text-[14px] leading-relaxed text-[var(--ink-muted)]">
-          Permanently delete your AegisPC cloud account, revoke all connected desktop device tokens, and erase synced
-          cloud preferences. Your local SQLite database on your Windows PC remains untouched.
-        </p>
+        <p className="max-w-[60ch] text-[14px] leading-relaxed text-[var(--ink-muted)]">{t.account.dangerCopy}</p>
 
         {!deleteStepOpen ? (
           <button
@@ -506,12 +516,12 @@ export function AccountDashboard({
             className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/60 px-5 py-2.5 font-mono-tech text-[11px] text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-[#0b0b0a]"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Delete Account Permanently</span>
+            <span>{t.account.deleteCta}</span>
           </button>
         ) : (
           <div className="mt-5 max-w-md space-y-3 border border-[var(--accent)]/40 bg-[var(--bg)] p-4">
             <label htmlFor="delete-confirm" className="block text-[13px] text-[var(--ink)]">
-              Type <strong className="font-mono text-[var(--accent)]">DELETE</strong> to confirm permanent removal:
+              {t.account.deleteConfirm}
             </label>
             <input
               id="delete-confirm"
@@ -528,7 +538,7 @@ export function AccountDashboard({
                 onClick={() => void handleDeleteAccount()}
                 className="rounded-full bg-[var(--accent)] px-4 py-2 font-mono-tech text-[10px] font-semibold text-[#0b0b0a] disabled:opacity-40"
               >
-                {deleting ? 'Deleting…' : 'Confirm Permanent Deletion'}
+                {deleting ? t.account.deleting : t.account.confirmDelete}
               </button>
               <button
                 type="button"
@@ -538,7 +548,7 @@ export function AccountDashboard({
                 }}
                 className="btn-editorial-ghost min-h-[34px] px-4 text-[10px]"
               >
-                Cancel
+                {t.account.cancel}
               </button>
             </div>
           </div>

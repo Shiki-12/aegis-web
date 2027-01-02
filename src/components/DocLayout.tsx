@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, Link2, Printer } from 'lucide-react'
 import { SITE_CONFIG } from '../config/site'
+import { useLanguage } from '../contexts/LanguageContext'
+import { fill } from '../i18n'
 
 export interface DocTocItem {
   id: string
@@ -35,6 +37,7 @@ export function DocLayout({
   summaryBox,
   children,
 }: DocLayoutProps) {
+  const { t } = useLanguage()
   const [activeId, setActiveId] = useState<string>(toc[0]?.id ?? '')
   const [copiedPage, setCopiedPage] = useState(false)
 
@@ -88,9 +91,9 @@ export function DocLayout({
         <div className="editorial-container flex flex-wrap items-center justify-between gap-4 py-3.5">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono-tech text-[10px] text-[var(--ink-muted)] sm:text-[11px]">
             <span className="text-[var(--ink)]">{docCode}</span>
-            <span>EFFECTIVE: {effectiveDate.toUpperCase()}</span>
-            <span>VERSION: {version}</span>
-            <span>READ TIME: {readTime}</span>
+            <span>{fill(t.doc.effective, { date: effectiveDate.toUpperCase() })}</span>
+            <span>{fill(t.doc.version, { version })}</span>
+            <span>{fill(t.doc.readTime, { time: readTime })}</span>
           </div>
 
           <div className="flex items-center gap-2 print:hidden">
@@ -102,12 +105,12 @@ export function DocLayout({
               {copiedPage ? (
                 <>
                   <Check className="h-3 w-3 text-[#10b981]" strokeWidth={1.75} />
-                  <span>Copied</span>
+                  <span>{t.doc.copied}</span>
                 </>
               ) : (
                 <>
                   <Link2 className="h-3 w-3" strokeWidth={1.5} />
-                  <span>Copy Link</span>
+                  <span>{t.doc.copyLink}</span>
                 </>
               )}
             </button>
@@ -117,7 +120,7 @@ export function DocLayout({
               className="btn-editorial-ghost min-h-[32px] px-3 py-1.5 text-[10px]"
             >
               <Printer className="h-3 w-3" strokeWidth={1.5} />
-              <span>Print / PDF</span>
+              <span>{t.doc.print}</span>
             </button>
           </div>
         </div>
@@ -160,9 +163,9 @@ export function DocLayout({
       <div className="editorial-container py-14 md:py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[240px_1fr] lg:gap-16">
           {/* Left: Sticky Table of Contents */}
-          <aside className="hidden print:hidden lg:block" aria-label="Table of contents">
+          <aside className="hidden print:hidden lg:block" aria-label={t.doc.tocAria}>
             <div className="sticky top-[96px]">
-              <div className="mb-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">CONTENTS</div>
+              <div className="mb-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">{t.doc.contents}</div>
               <nav className="border-t border-[var(--border)]">
                 {toc.map((item) => {
                   const isActive = activeId === item.id
@@ -197,7 +200,7 @@ export function DocLayout({
 
           {/* Mobile TOC Jump Strip */}
           <nav
-            aria-label="Section index"
+            aria-label={t.doc.sectionIndex}
             className="flex gap-2 overflow-x-auto pb-2 lg:hidden print:hidden"
           >
             {toc.map((item) => (
@@ -238,6 +241,7 @@ interface DocSectionProps {
 }
 
 export function DocSection({ id, index, title, plainEnglish, children }: DocSectionProps) {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
 
   const handleCopyAnchor = async () => {
@@ -259,12 +263,12 @@ export function DocSection({ id, index, title, plainEnglish, children }: DocSect
           type="button"
           onClick={handleCopyAnchor}
           className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[var(--ink-muted)] transition hover:text-[var(--ink)] print:hidden"
-          title="Copy section link"
+          title={t.doc.copySection}
         >
           {copied ? (
             <>
               <Check className="h-3 w-3 text-[#10b981]" strokeWidth={1.75} />
-              <span>Copied</span>
+              <span>{t.doc.copied}</span>
             </>
           ) : (
             <>
@@ -281,7 +285,7 @@ export function DocSection({ id, index, title, plainEnglish, children }: DocSect
 
       {plainEnglish && (
         <div className="mb-6 border-l-2 border-[var(--accent)] bg-[var(--surface)] px-5 py-4">
-          <div className="mb-1.5 font-mono-tech text-[10px] text-[var(--accent)]">IN PLAIN ENGLISH</div>
+          <div className="mb-1.5 font-mono-tech text-[10px] text-[var(--accent)]">{t.doc.plain}</div>
           <p className="m-0 text-[15px] leading-[1.6] text-[var(--ink)]">{plainEnglish}</p>
         </div>
       )}

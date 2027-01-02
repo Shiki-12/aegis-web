@@ -4,6 +4,8 @@ export type ModulePreviewId =
   | 'floating-pill'
   | 'hitl-gate'
   | 'remote-monitor'
+  | 'android-companion'
+  | 'cloud-e2ee'
   | 'fleet-hub'
   | 'installer'
 
@@ -217,16 +219,16 @@ export const MARQUEE_ROW_2: MarqueeToken[] = [
   { label: 'WIN32 DPAPI', style: 'light' },
   { label: 'HITL GATE', style: 'bold' },
   { label: 'LOCAL PRIVACY', style: 'serif' },
-  { label: 'V1.0.0 GA', style: 'light' },
+  { label: 'V1.5.0', style: 'light' },
 ]
 
 export const DEVLOG_ENTRIES: DevlogEntry[] = [
   {
-    date: 'December 30, 2026',
+    date: 'January 2, 2027',
     category: 'Release',
-    title: 'AegisPC v1.0.0 GA: Multimodal AI Chat & Dual NSIS/MSI Builds',
+    title: 'AegisPC v1.5.0: Windows + Android + E2EE Cloud Remote',
     excerpt:
-      'General availability introduces local Ctrl+V screenshots, no-ffmpeg video keyframe sampling, document extraction, and optional cloud accounts.',
+      'The ecosystem release ships the Android companion, Zero-Knowledge Cloud Remote, unified encrypted chat, max-3 device slots, and 3-tier performance presets.',
     visualId: 'devlog-installer',
   },
   {

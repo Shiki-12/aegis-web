@@ -4,7 +4,10 @@ import { Download, User } from 'lucide-react'
 import gsap from 'gsap'
 import { SITE_CONFIG } from '../config/site'
 import { useAccount } from '../contexts/AccountContext'
+import { useLanguage } from '../contexts/LanguageContext'
+import { fill } from '../i18n'
 import type { ReleaseInfo } from '../hooks/useLatestRelease'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
 interface HeaderProps {
   release: ReleaseInfo
@@ -13,30 +16,30 @@ interface HeaderProps {
   onScrollTop: () => void
 }
 
-const DESKTOP_NAV_LINKS = [
-  { label: 'Overview', index: '01', href: '/' },
-  { label: 'Security', index: '02', href: '/security' },
-  { label: 'Changelog', index: '03', href: '/changelog' },
-  { label: 'Support', index: '04', href: '/support' },
-  { label: 'Privacy', index: '05', href: '/privacy' },
-  { label: 'Terms', index: '06', href: '/terms' },
-]
-
-const MOBILE_NAV_LINKS = [
-  { label: 'Overview', index: '01', href: '/' },
-  { label: 'Download', index: '02', href: '/download' },
-  { label: 'Security', index: '03', href: '/security' },
-  { label: 'Changelog', index: '04', href: '/changelog' },
-  { label: 'Support', index: '05', href: '/support' },
-  { label: 'Account', index: '06', href: '/account' },
-  { label: 'Privacy Policy', index: '07', href: '/privacy' },
-  { label: 'Terms of Service', index: '08', href: '/terms' },
-]
-
 export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const { user, isAuthenticated } = useAccount()
+  const { t } = useLanguage()
+
+  const desktopNav = [
+    { label: t.header.nav.overview, index: '01', href: '/' },
+    { label: t.header.nav.download, index: '02', href: '/download' },
+    { label: t.header.nav.security, index: '03', href: '/security' },
+    { label: t.header.nav.changelog, index: '04', href: '/changelog' },
+    { label: t.header.nav.support, index: '05', href: '/support' },
+  ]
+
+  const mobileNav = [
+    { label: t.header.nav.overview, index: '01', href: '/' },
+    { label: t.header.nav.download, index: '02', href: '/download' },
+    { label: t.header.nav.security, index: '03', href: '/security' },
+    { label: t.header.nav.changelog, index: '04', href: '/changelog' },
+    { label: t.header.nav.support, index: '05', href: '/support' },
+    { label: t.header.nav.account, index: '06', href: '/account' },
+    { label: t.header.nav.privacy, index: '07', href: '/privacy' },
+    { label: t.header.nav.terms, index: '08', href: '/terms' },
+  ]
 
   const userInitial = user?.name
     ? user.name
@@ -80,7 +83,6 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
         className="fixed inset-x-0 top-0 z-50 h-[72px] border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md print:hidden"
       >
         <div className="editorial-container flex h-full items-center justify-between gap-4">
-          {/* Left: Brand Wordmark + Inline Desktop Nav */}
           <div className="flex min-w-0 items-center gap-6 xl:gap-9">
             <Link
               to="/"
@@ -89,7 +91,7 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
                 if (location.pathname === '/') onScrollTop()
               }}
               className="inline-flex shrink-0 items-center gap-2.5 text-[20px] font-bold tracking-[-0.035em] text-[var(--ink)]"
-              aria-label="AegisPC home"
+              aria-label={t.header.homeAria}
             >
               <img
                 src="/logo.png"
@@ -101,8 +103,8 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
               <span>AegisPC</span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-4 lg:flex xl:gap-5">
-              {DESKTOP_NAV_LINKS.map((item) => {
+            <nav aria-label={t.header.primaryNav} className="hidden items-center gap-4 lg:flex xl:gap-5">
+              {desktopNav.map((item) => {
                 const isActive = location.pathname === item.href
                 return (
                   <Link
@@ -126,14 +128,15 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
             </nav>
           </div>
 
-          {/* Right: Live Badge (2xl) + Account + Download CTA (desktop) / Menu Trigger (mobile) */}
           <div className="flex shrink-0 items-center gap-2.5 xl:gap-3.5">
             <Link
               to="/changelog"
               className="hidden items-center gap-2 whitespace-nowrap font-mono-tech text-[11px] text-[var(--ink)] transition hover:text-[var(--accent)] 2xl:inline-flex"
             >
               <span className="tally-dot" aria-hidden="true" />
-              <span>LIVE — {release.version}</span>
+              <span>
+                {t.header.live} — {release.version}
+              </span>
             </Link>
 
             <Link
@@ -141,7 +144,7 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
               className={`btn-editorial-ghost hidden min-h-[38px] px-3.5 sm:inline-flex ${
                 location.pathname === '/account' ? 'border-[var(--ink)] text-[var(--ink)]' : ''
               }`}
-              aria-label="Account portal"
+              aria-label={t.header.accountAria}
             >
               {isAuthenticated && userInitial ? (
                 <>
@@ -155,15 +158,12 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
               ) : (
                 <>
                   <User className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Account</span>
+                  <span>{t.header.account}</span>
                 </>
               )}
             </Link>
 
-            <Link to="/download" className="btn-editorial btn-editorial-sm hidden sm:inline-flex">
-              <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Download .exe</span>
-            </Link>
+            <LanguageSwitcher compact />
 
             <button
               type="button"
@@ -172,13 +172,12 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
               aria-controls="fullscreen-menu"
               className="btn-editorial-ghost min-w-[76px] lg:hidden"
             >
-              {menuOpen ? 'Close' : 'Menu'}
+              {menuOpen ? t.header.close : t.header.menu}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Fullscreen Editorial Menu Overlay (mobile & tablet only) */}
       {menuOpen && (
         <div
           id="fullscreen-menu"
@@ -186,8 +185,11 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
           className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[var(--bg)] pt-[72px] lg:hidden print:hidden"
         >
           <div className="editorial-container flex flex-1 flex-col justify-center py-4">
-            <nav aria-label="Mobile navigation" className="border-t border-[var(--border)]">
-              {MOBILE_NAV_LINKS.map((item) => {
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <LanguageSwitcher compact />
+            </div>
+            <nav aria-label={t.header.mobileNav} className="border-t border-[var(--border)]">
+              {mobileNav.map((item) => {
                 const isActive = location.pathname === item.href
                 return (
                   <Link
@@ -214,14 +216,13 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
             </nav>
           </div>
 
-          {/* Overlay Footer Metadata */}
           <div className="border-t border-[var(--border)] py-5">
             <div className="editorial-container flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="menu-meta-fade space-y-1.5">
                 <div className="flex items-center gap-2.5 font-mono-tech text-[11px] text-[var(--ink)]">
                   <span className="tally-dot" aria-hidden="true" />
                   <span>
-                    {release.version} · WINDOWS 10/11 X64
+                    {fill(t.header.platformLine, { version: release.version })}
                     {release.assetSizeMb ? ` · ${release.assetSizeMb}` : ''}
                   </span>
                 </div>
@@ -232,10 +233,10 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
                     rel="noreferrer"
                     className="editorial-link hover:text-[var(--ink)]"
                   >
-                    GitHub →
+                    {t.header.github}
                   </a>
                   <a href="/.well-known/security.txt" className="editorial-link hover:text-[var(--ink)]">
-                    security.txt
+                    {t.header.securityTxt}
                   </a>
                 </div>
               </div>
@@ -247,7 +248,7 @@ export function Header({ release, menuOpen, setMenuOpen, onScrollTop }: HeaderPr
                   className="btn-editorial w-full sm:w-auto"
                 >
                   <Download className="h-4 w-4" strokeWidth={1.5} />
-                  <span>Download for Windows (.exe)</span>
+                  <span>{t.header.downloadWindows}</span>
                 </Link>
               </div>
             </div>

@@ -1,29 +1,31 @@
-import { CAPABILITY_PILLARS } from '../data/aegisContent'
+import { useLanguage } from '../contexts/LanguageContext'
 
 export function CapabilitiesSection() {
+  const { t } = useLanguage()
+
   return (
     <section
       id="safety"
       className="bg-[var(--paper)] py-[var(--section-pad)] text-[var(--ink-on-paper)]"
     >
       <div className="editorial-container">
-        {/* Section Head */}
         <div className="grid grid-cols-1 items-end gap-6 border-b border-[var(--border-light)] pb-8 lg:grid-cols-12">
           <span className="font-mono-tech text-[11px] font-bold text-[var(--ink-on-paper)] lg:col-span-3">
-            (04) Capabilities
+            {t.capabilities.index}
           </span>
           <h2 className="reveal-heading heading-h2 lg:col-span-9">
             <span className="line-mask">
               <span className="reveal-line line-mask-inner">
-                Four layers, <span className="font-editorial-serif font-normal">one</span> safe engine.
+                {t.capabilities.headingBefore}
+                <span className="font-editorial-serif font-normal">{t.capabilities.headingAccent}</span>
+                {t.capabilities.headingAfter}
               </span>
             </span>
           </h2>
         </div>
 
-        {/* 4 Numbered Swiss Grid Rows */}
         <div className="mt-12 border-t border-[var(--border-light)]">
-          {CAPABILITY_PILLARS.map((pillar) => (
+          {t.capabilities.items.map((pillar) => (
             <div
               key={pillar.index}
               className="cap-row grid grid-cols-1 items-start gap-6 border-b border-[var(--border-light)] py-9 lg:grid-cols-12 lg:py-11"

@@ -94,6 +94,15 @@ export interface ConnectedDevice {
   appVersion: string | null
   lastSeenAt: string | null
   platform: string | null
+  deviceType: string | null
+  isOnline: boolean
+  cloudRemoteEnabled: boolean
+  allowRemoteControl: boolean
+}
+
+export interface ConnectedDevicesResult {
+  devices: ConnectedDevice[]
+  maxDevices: number
 }
 
 export interface CloudSyncSnapshot {
@@ -391,28 +400,74 @@ export async function getAiQuota(token: string): Promise<AiQuotaResponse> {
   }
 }
 
-export async function getConnectedDevices(token: string): Promise<ConnectedDevice[]> {
-  const data = await requestJson<Record<string, unknown>>('/v1/account/devices', { token })
-  const list = Array.isArray(data.devices) ? data.devices : Array.isArray(data) ? data : []
+function normalizeDevice(entry: unknown): ConnectedDevice {
+  const d = (entry ?? {}) as Record<string, unknown>
+  const deviceType =
+    typeof d.deviceType === 'string'
+      ? d.deviceType
+      : typeof d.platform === 'string'
+        ? d.platform
+        : null
+  const platformRaw = typeof d.platform === 'string' ? d.platform : deviceType
+  const isAndroid = /android|mobile/i.test(String(platformRaw ?? ''))
 
-  return list.map((entry) => {
-    const d = entry as Record<string, unknown>
+  return {
+    id: String(d.id ?? d.deviceId ?? ''),
+    name: String(d.name ?? d.deviceName ?? d.hostname ?? (isAndroid ? 'Android Phone' : 'Windows PC')),
+    osVersion:
+      typeof d.osVersion === 'string'
+        ? d.osVersion
+        : typeof d.osInfo === 'string'
+          ? d.osInfo
+          : typeof d.os === 'string'
+            ? d.os
+            : null,
+    appVersion: typeof d.appVersion === 'string' ? d.appVersion : null,
+    lastSeenAt: typeof d.lastSeenAt === 'string' ? d.lastSeenAt : typeof d.updatedAt === 'string' ? d.updatedAt : null,
+    platform: platformRaw,
+    deviceType,
+    isOnline: Boolean(d.isOnline ?? d.online ?? false),
+    cloudRemoteEnabled: Boolean(d.cloudRemoteEnabled ?? d.cloudMonitoring ?? false),
+    allowRemoteControl: Boolean(d.allowRemoteControl ?? false),
+  }
+}
+
+function shouldFallbackDevicesEndpoint(err: unknown): boolean {
+  return err instanceof CloudApiError && (err.status === 404 || err.status === 405 || err.status === 501)
+}
+
+export async function getConnectedDevices(token: string): Promise<ConnectedDevicesResult> {
+  try {
+    const data = await requestJson<Record<string, unknown>>('/v1/devices', { token })
+    const list = Array.isArray(data.devices) ? data.devices : Array.isArray(data) ? data : []
     return {
-      id: String(d.id ?? d.deviceId ?? ''),
-      name: String(d.name ?? d.deviceName ?? d.hostname ?? 'Windows PC'),
-      osVersion: typeof d.osVersion === 'string' ? d.osVersion : typeof d.os === 'string' ? d.os : null,
-      appVersion: typeof d.appVersion === 'string' ? d.appVersion : null,
-      lastSeenAt: typeof d.lastSeenAt === 'string' ? d.lastSeenAt : typeof d.updatedAt === 'string' ? d.updatedAt : null,
-      platform: typeof d.platform === 'string' ? d.platform : 'Windows',
+      devices: list.map(normalizeDevice),
+      maxDevices: Number(data.maxDevices ?? 3) || 3,
     }
-  })
+  } catch (err) {
+    if (!shouldFallbackDevicesEndpoint(err)) throw err
+    const data = await requestJson<Record<string, unknown>>('/v1/account/devices', { token })
+    const list = Array.isArray(data.devices) ? data.devices : Array.isArray(data) ? data : []
+    return {
+      devices: list.map(normalizeDevice),
+      maxDevices: Number(data.maxDevices ?? 3) || 3,
+    }
+  }
 }
 
 export async function removeDevice(token: string, deviceId: string): Promise<void> {
-  await requestJson<Record<string, unknown>>(`/v1/account/devices/${encodeURIComponent(deviceId)}`, {
-    method: 'DELETE',
-    token,
-  })
+  try {
+    await requestJson<Record<string, unknown>>(`/v1/devices/${encodeURIComponent(deviceId)}`, {
+      method: 'DELETE',
+      token,
+    })
+  } catch (err) {
+    if (!shouldFallbackDevicesEndpoint(err)) throw err
+    await requestJson<Record<string, unknown>>(`/v1/account/devices/${encodeURIComponent(deviceId)}`, {
+      method: 'DELETE',
+      token,
+    })
+  }
 }
 
 export async function getCloudSyncSnapshot(token: string): Promise<CloudSyncSnapshot> {

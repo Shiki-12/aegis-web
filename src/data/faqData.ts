@@ -36,7 +36,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Privacy & Account',
     question: 'Do I have to sign in with Google to use AegisPC?',
     answer:
-      'No. AegisPC v1.0.0 is 100% local-first with a Zero Login Wall. System telemetry, grouped Task Manager, Floating Pill HUD, crash diagnostics, rollback history, and local LAN Fleet Hub work without an account. Optional sign-in (via Google or Email + 6-digit OTP) is managed at aegispc.web.id/account and unlocks 45 req/day, preference sync, and connected device management.',
+      'No. AegisPC v1.5.0 is 100% local-first with a Zero Login Wall. System telemetry, grouped Task Manager, Floating Pill HUD, crash diagnostics, rollback history, and local LAN Fleet Hub work without an account. Optional sign-in (via Google or Email + 6-digit OTP) is managed at aegispc.web.id/account and unlocks 45 req/day, preference sync, unified chat, Cloud Remote pairing, and connected device management.',
   },
   {
     id: 'google-scopes',

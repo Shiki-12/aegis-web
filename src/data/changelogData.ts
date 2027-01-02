@@ -11,6 +11,20 @@ export interface ChangelogRelease {
 
 export const FALLBACK_CHANGELOG: ChangelogRelease[] = [
   {
+    version: 'v1.5.0',
+    date: 'January 2, 2027',
+    title: 'E2EE Cloud Remote Ecosystem, Mobile Companion & Unified Chat',
+    url: 'https://github.com/shiki-12/aegis-pc/releases/tag/v1.5.0',
+    summary:
+      'Major ecosystem release: Windows Desktop, Android companion, and Zero-Knowledge Cloud Remote ship together. Cloud minimum client version stays 1.2.0.',
+    items: [
+      { tag: 'ADDED', text: 'Zero-Knowledge E2EE Cloud Remote with X25519 + HKDF-SHA256 + AES-256-GCM, XXXX-XXXX pairing plus QR, and automatic Standby Mode.' },
+      { tag: 'ADDED', text: 'AegisPC Mobile companion APK with Floating Glass Pill, Quick Scan, Sync-Aware AI Chat, in-chat HITL, and circular home-screen widgets.' },
+      { tag: 'SECURITY', text: 'Unified cloud-synced chat history encrypted at rest with AES-256-GCM, plus a max of 3 active devices per account. Guest Mode stays local.' },
+      { tag: 'IMPROVED', text: 'Performance presets remain Ultra Light, Balanced (default), and Full Visual, with WebView2 Tray Sleep and Reset to Light Default.' },
+    ],
+  },
+  {
     version: 'v1.0.0',
     date: 'December 30, 2026',
     title: 'General Availability — Multimodal AI, AST Harness & Cloud Portal',

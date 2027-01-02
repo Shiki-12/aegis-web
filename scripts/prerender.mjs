@@ -66,7 +66,7 @@ function injectHeadTags(template, seo) {
     `    <meta property="og:image" content="${OG_IMAGE}" />`,
     `    <meta property="og:image:width" content="1200" />`,
     `    <meta property="og:image:height" content="630" />`,
-    `    <meta property="og:image:alt" content="AegisPC — Autonomous Windows Self-Healing &amp; Performance Agent" />`,
+    `    <meta property="og:image:alt" content="AegisPC v1.5.0 — Windows Desktop, Android Companion, and Zero-Knowledge E2EE Cloud Remote." />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:url" content="${canonicalUrl}" />`,
     `    <meta name="twitter:title" content="${safeTitle}" />`,

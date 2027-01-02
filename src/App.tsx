@@ -7,6 +7,7 @@ import { Header } from './components/Header'
 import { FooterSection } from './components/FooterSection'
 import { SeoHead } from './components/SeoHead'
 import { AccountProvider } from './contexts/AccountContext'
+import { LanguageProvider } from './contexts/LanguageContext'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { HomePage } from './pages/HomePage'
 import { PrivacyPage } from './pages/PrivacyPage'
@@ -123,6 +124,7 @@ export function App() {
   }
 
   return (
+    <LanguageProvider>
     <AccountProvider>
       <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
         <SeoHead pathname={location.pathname} />
@@ -150,6 +152,7 @@ export function App() {
         <FooterSection release={release} onScrollTop={handleScrollTop} compact={!isHome} />
       </div>
     </AccountProvider>
+    </LanguageProvider>
   )
 }
 

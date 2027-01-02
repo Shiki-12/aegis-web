@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { SITE_CONFIG } from '../config/site'
+import { useLanguage } from '../contexts/LanguageContext'
 import { getSeoForPath } from '../data/seoData'
 
 interface SeoHeadProps {
@@ -27,8 +28,10 @@ function setLinkCanonical(href: string) {
 }
 
 export function SeoHead({ pathname }: SeoHeadProps) {
+  const { t } = useLanguage()
+
   useEffect(() => {
-    const seo = getSeoForPath(pathname)
+    const seo = getSeoForPath(pathname, t)
     const canonicalUrl =
       seo.canonicalPath === '/' ? `${SITE_CONFIG.url}/` : `${SITE_CONFIG.url}${seo.canonicalPath}`
 
@@ -50,7 +53,6 @@ export function SeoHead({ pathname }: SeoHeadProps) {
     setMetaTag('name', 'twitter:description', seo.description)
     setMetaTag('name', 'twitter:image', SITE_CONFIG.ogImage)
 
-    // Refresh JSON-LD scripts cleanly
     document.querySelectorAll('script[data-aegis-jsonld="true"]').forEach((node) => node.remove())
     seo.jsonLd.forEach((schema) => {
       const script = document.createElement('script')
@@ -59,7 +61,7 @@ export function SeoHead({ pathname }: SeoHeadProps) {
       script.textContent = JSON.stringify(schema)
       document.head.appendChild(script)
     })
-  }, [pathname])
+  }, [pathname, t])
 
   return null
 }

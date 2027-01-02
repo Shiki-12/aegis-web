@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../../contexts/LanguageContext'
 
 interface GoogleCredentialResponse {
   credential?: string
@@ -40,10 +41,13 @@ interface GoogleSignInButtonProps {
 const GSI_SCRIPT_ID = 'google-gsi-client-script'
 
 export function GoogleSignInButton({ clientId, onCredential, onError }: GoogleSignInButtonProps) {
+  const { t } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const [loaded, setLoaded] = useState(false)
   const onCredentialRef = useRef(onCredential)
   onCredentialRef.current = onCredential
+  const copyRef = useRef(t.account)
+  copyRef.current = t.account
 
   useEffect(() => {
     if (typeof window === 'undefined' || !clientId) return
@@ -57,7 +61,7 @@ export function GoogleSignInButton({ clientId, onCredential, onError }: GoogleSi
             if (resp.credential) {
               onCredentialRef.current(resp.credential)
             } else {
-              onError?.('Google Sign-In did not return a credential token.')
+              onError?.(copyRef.current.googleMissing)
             }
           },
           auto_select: false,
@@ -74,7 +78,7 @@ export function GoogleSignInButton({ clientId, onCredential, onError }: GoogleSi
         })
         setLoaded(true)
       } catch {
-        onError?.('Unable to initialize Google Sign-In button.')
+        onError?.(copyRef.current.googleInit)
       }
     }
 
@@ -95,7 +99,7 @@ export function GoogleSignInButton({ clientId, onCredential, onError }: GoogleSi
     script.async = true
     script.defer = true
     script.onload = initButton
-    script.onerror = () => onError?.('Failed to load Google Identity Services.')
+    script.onerror = () => onError?.(copyRef.current.googleLoad)
     document.head.appendChild(script)
   }, [clientId, onError])
 
@@ -106,9 +110,7 @@ export function GoogleSignInButton({ clientId, onCredential, onError }: GoogleSi
         className={`flex min-h-[44px] w-full items-center justify-center ${loaded ? 'opacity-100' : 'opacity-60'}`}
       />
       {!loaded && (
-        <span className="mt-1.5 font-mono-tech text-[9px] text-[var(--ink-muted)]">
-          Loading Google Identity Services…
-        </span>
+        <span className="mt-1.5 font-mono-tech text-[9px] text-[var(--ink-muted)]">{t.account.googleLoading}</span>
       )}
     </div>
   )

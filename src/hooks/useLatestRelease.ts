@@ -8,28 +8,50 @@ export interface ReleaseInfo {
   publishedAt: string | null
   assetName: string | null
   assetSizeMb: string | null
-  msiDownloadUrl: string | null
+  msiDownloadUrl: string
   msiAssetName: string | null
   msiSizeMb: string | null
-  checksumUrl: string | null
+  apkArmDownloadUrl: string
+  apkArmAssetName: string | null
+  apkArmSizeMb: string | null
+  apkUniversalDownloadUrl: string
+  apkUniversalAssetName: string | null
+  apkUniversalSizeMb: string | null
+  checksumUrl: string
   source: 'live' | 'cache' | 'fallback'
 }
 
-const API_URL = 'https://api.github.com/repos/shiki-12/aegis-pc/releases/latest'
-const CACHE_KEY = 'aegispc_latest_release_v2'
-const CACHE_TTL_MS = 1000 * 60 * 30 // 30 minutes
+const API_URL = 'https://api.github.com/repos/Shiki-12/Aegis-pc/releases/latest'
+const CACHE_KEY = 'aegispc_latest_release_v3'
+const CACHE_TTL_MS = 1000 * 60 * 30
+const FALLBACK_VERSION = 'v1.5.0'
+const FALLBACK_TAG = 'v1.5.0'
 
-const FALLBACK_RELEASE: ReleaseInfo = {
-  version: 'v1.0.0',
-  downloadUrl: `${SITE_CONFIG.repoUrl}/releases/download/v1.0.0/AegisPC_1.0.0_x64-setup.exe`,
-  releasePageUrl: `${SITE_CONFIG.repoUrl}/releases/tag/v1.0.0`,
-  publishedAt: '2026-12-30T00:00:00Z',
-  assetName: 'AegisPC_1.0.0_x64-setup.exe',
-  assetSizeMb: null,
-  msiDownloadUrl: `${SITE_CONFIG.repoUrl}/releases/download/v1.0.0/AegisPC_1.0.0_x64_en-US.msi`,
-  msiAssetName: 'AegisPC_1.0.0_x64_en-US.msi',
-  msiSizeMb: null,
-  checksumUrl: `${SITE_CONFIG.repoUrl}/releases/download/v1.0.0/SHA256SUMS.txt`,
+function assetUrl(name: string) {
+  return `${SITE_CONFIG.repoUrl}/releases/download/${FALLBACK_TAG}/${name}`
+}
+
+function formatMb(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toFixed(bytes >= 20 * 1024 * 1024 ? 1 : 2)} MB`
+}
+
+export const FALLBACK_RELEASE: ReleaseInfo = {
+  version: FALLBACK_VERSION,
+  downloadUrl: assetUrl('AegisPC_1.5.0_x64-setup.exe'),
+  releasePageUrl: `${SITE_CONFIG.repoUrl}/releases/tag/${FALLBACK_TAG}`,
+  publishedAt: '2027-01-02T03:11:17Z',
+  assetName: 'AegisPC_1.5.0_x64-setup.exe',
+  assetSizeMb: '5.74 MB',
+  msiDownloadUrl: assetUrl('AegisPC_1.5.0_x64_en-US.msi'),
+  msiAssetName: 'AegisPC_1.5.0_x64_en-US.msi',
+  msiSizeMb: '7.27 MB',
+  apkArmDownloadUrl: assetUrl('AegisPC_Mobile_1.5.0_arm64-v8a.apk'),
+  apkArmAssetName: 'AegisPC_Mobile_1.5.0_arm64-v8a.apk',
+  apkArmSizeMb: '35.3 MB',
+  apkUniversalDownloadUrl: assetUrl('AegisPC_Mobile_1.5.0_universal.apk'),
+  apkUniversalAssetName: 'AegisPC_Mobile_1.5.0_universal.apk',
+  apkUniversalSizeMb: '79 MB',
+  checksumUrl: assetUrl('SHA256SUMS.txt'),
   source: 'fallback',
 }
 
@@ -47,7 +69,6 @@ interface GitHubReleaseResponse {
 }
 
 export function useLatestRelease(): ReleaseInfo {
-  // Always initialize identically on SSR and first client hydration to avoid React error #418
   const [release, setRelease] = useState<ReleaseInfo>(FALLBACK_RELEASE)
 
   useEffect(() => {
@@ -56,7 +77,7 @@ export function useLatestRelease(): ReleaseInfo {
       if (raw) {
         const parsed = JSON.parse(raw) as { timestamp: number; data: ReleaseInfo }
         if (Date.now() - parsed.timestamp < CACHE_TTL_MS && parsed.data?.version) {
-          setRelease({ ...parsed.data, source: 'cache' })
+          setRelease({ ...FALLBACK_RELEASE, ...parsed.data, source: 'cache' })
           return
         }
       }
@@ -81,22 +102,31 @@ export function useLatestRelease(): ReleaseInfo {
         const exeAsset =
           assets.find((a) => /x64-setup\.exe$/i.test(a.name)) ||
           assets.find((a) => a.name.toLowerCase().endsWith('.exe') && /setup|installer/i.test(a.name)) ||
-          assets.find((a) => a.name.toLowerCase().endsWith('.exe'))
+          assets.find((a) => a.name.toLowerCase().endsWith('.exe') && !a.name.toLowerCase().endsWith('.sig'))
 
         const msiAsset = assets.find((a) => a.name.toLowerCase().endsWith('.msi'))
-        const checksumAsset = assets.find((a) => /sha256|checksum/i.test(a.name))
+        const apkArmAsset = assets.find((a) => /arm64-v8a\.apk$/i.test(a.name))
+        const apkUniversalAsset = assets.find((a) => /universal\.apk$/i.test(a.name))
+        const checksumAsset = assets.find((a) => /sha256sums\.txt$/i.test(a.name) || /sha256|checksum/i.test(a.name))
 
         const next: ReleaseInfo = {
           version,
-          downloadUrl: exeAsset?.browser_download_url || data.html_url || FALLBACK_RELEASE.downloadUrl,
+          downloadUrl: exeAsset?.browser_download_url || FALLBACK_RELEASE.downloadUrl,
           releasePageUrl: data.html_url || FALLBACK_RELEASE.releasePageUrl,
-          publishedAt: data.published_at || null,
+          publishedAt: data.published_at || FALLBACK_RELEASE.publishedAt,
           assetName: exeAsset?.name || FALLBACK_RELEASE.assetName,
-          assetSizeMb: exeAsset ? `${(exeAsset.size / (1024 * 1024)).toFixed(1)} MB` : null,
-          msiDownloadUrl: msiAsset?.browser_download_url || null,
-          msiAssetName: msiAsset?.name || null,
-          msiSizeMb: msiAsset ? `${(msiAsset.size / (1024 * 1024)).toFixed(1)} MB` : null,
-          checksumUrl: checksumAsset?.browser_download_url || null,
+          assetSizeMb: exeAsset ? formatMb(exeAsset.size) : FALLBACK_RELEASE.assetSizeMb,
+          msiDownloadUrl: msiAsset?.browser_download_url || FALLBACK_RELEASE.msiDownloadUrl,
+          msiAssetName: msiAsset?.name || FALLBACK_RELEASE.msiAssetName,
+          msiSizeMb: msiAsset ? formatMb(msiAsset.size) : FALLBACK_RELEASE.msiSizeMb,
+          apkArmDownloadUrl: apkArmAsset?.browser_download_url || FALLBACK_RELEASE.apkArmDownloadUrl,
+          apkArmAssetName: apkArmAsset?.name || FALLBACK_RELEASE.apkArmAssetName,
+          apkArmSizeMb: apkArmAsset ? formatMb(apkArmAsset.size) : FALLBACK_RELEASE.apkArmSizeMb,
+          apkUniversalDownloadUrl:
+            apkUniversalAsset?.browser_download_url || FALLBACK_RELEASE.apkUniversalDownloadUrl,
+          apkUniversalAssetName: apkUniversalAsset?.name || FALLBACK_RELEASE.apkUniversalAssetName,
+          apkUniversalSizeMb: apkUniversalAsset ? formatMb(apkUniversalAsset.size) : FALLBACK_RELEASE.apkUniversalSizeMb,
+          checksumUrl: checksumAsset?.browser_download_url || FALLBACK_RELEASE.checksumUrl,
           source: 'live',
         }
 
@@ -108,7 +138,7 @@ export function useLatestRelease(): ReleaseInfo {
         }
       })
       .catch(() => {
-        // Stay on graceful v1.0.0 fallback silently
+        // Stay on graceful v1.5.0 fallback silently
       })
 
     return () => controller.abort()

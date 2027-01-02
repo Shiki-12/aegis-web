@@ -1,12 +1,13 @@
 {
   "name": "aegis-web",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && node scripts/generate-sitemap.mjs && vite build && node scripts/prerender.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:i18n": "node scripts/verify-i18n.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.7",
